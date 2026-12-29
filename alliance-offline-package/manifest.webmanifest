@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Alliance Travel – دليل العمرة",
+  "short_name": "Alliance Umrah",
+  "description": "دليل العمرة التفاعلي الذي يعمل دون اتصال بعد التحميل الأول.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F5F8FA",
+  "theme_color": "#002C51",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" },
+    { "src": "./apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}
