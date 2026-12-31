@@ -57,7 +57,7 @@ The iOS workflow generates an iOS runner, adds camera and Bluetooth usage descri
 
 ## Permissions
 
-- Android: Bluetooth / Nearby Devices permissions are configured by the CI build. QR scanning uses the camera permission declared by the scanner plugin and requested at runtime.
+- Android: Bluetooth / Nearby Devices permissions are configured by the CI build. Android 6–11 also receive `ACCESS_FINE_LOCATION` (max SDK 30), required by Android for BLE scanning; the BLE authorization request handles the runtime permission. QR scanning uses the camera permission declared by the scanner plugin and requested at runtime.
 - iOS: `NSCameraUsageDescription`, `NSBluetoothAlwaysUsageDescription`, and the legacy peripheral Bluetooth usage description are included by the iOS CI workflow. CoreBluetooth authorization is requested by iOS at runtime.
 
 ## Developer checks
