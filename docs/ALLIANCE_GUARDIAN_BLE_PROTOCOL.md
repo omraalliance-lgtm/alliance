@@ -16,6 +16,7 @@ The package supports Central and Peripheral roles, scanning, connecting, GATT di
 - Guide publishes a writable heartbeat characteristic and advertises the public service UUID.
 - Guide creates a fresh 256-bit cryptographically random AES key for each session. The pairing bundle is a 32-byte key encoded as base64url (normally 43 characters), shown to the guide and copied/pasted to the intended pilgrim out-of-band. It is not sent over BLE.
 - Both roles configure the same one-session secret before the BLE session starts.
+- The encrypted heartbeat frame is 38 bytes. The central requests a 64-byte ATT MTU on Android and checks the negotiated/platform maximum write length before enabling the session; if the platform cannot carry one frame, the connection is rejected instead of silently sending truncated data.
 - Pilgrim sends an AES-256-GCM authenticated heartbeat every two seconds. The frame contains a protocol version, monotonically increasing 64-bit sequence number, encrypted heartbeat marker and 128-bit authentication tag. Every frame carries a fresh random 96-bit nonce; the version and sequence are authenticated as additional data.
 - Guide decrypts and authenticates each frame. Wrong-key, malformed, modified and replayed/out-of-order frames do not refresh the watchdog.
 - Ending the guide session clears the in-memory session reference. A new advertising session generates a new random key.
