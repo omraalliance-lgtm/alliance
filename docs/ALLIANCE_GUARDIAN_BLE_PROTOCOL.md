@@ -14,9 +14,9 @@ The package supports Central and Peripheral roles, scanning, connecting, GATT di
 
 - Pilgrim scans for the Guardian service UUID, connects to a discovered peripheral, discovers GATT, and resolves the heartbeat characteristic.
 - Guide publishes a writable heartbeat characteristic and advertises the public service UUID.
-- Guide creates a fresh 256-bit cryptographically random AES key and a random 32-bit nonce prefix for each session. The pairing bundle is 36 bytes encoded as base64url (normally 48 characters), shown to the guide and copied/pasted to the intended pilgrim out-of-band. It is not sent over BLE.
+- Guide creates a fresh 256-bit cryptographically random AES key and a random 32-bit nonce prefix for each session. The pairing bundle is a 32-byte key encoded as base64url (normally 43 characters), shown to the guide and copied/pasted to the intended pilgrim out-of-band. It is not sent over BLE.
 - Both roles configure the same one-session secret before the BLE session starts.
-- Pilgrim sends an AES-256-GCM authenticated heartbeat every two seconds. The frame contains a protocol version, monotonically increasing 64-bit sequence number, encrypted heartbeat marker and 128-bit authentication tag. The 96-bit nonce is derived from the per-session prefix and sequence number; the version, prefix and sequence are authenticated as additional data.
+- Pilgrim sends an AES-256-GCM authenticated heartbeat every two seconds. The frame contains a protocol version, monotonically increasing 64-bit sequence number, encrypted heartbeat marker and 128-bit authentication tag. Every frame carries a fresh random 96-bit nonce; the version and sequence are authenticated as additional data.
 - Guide decrypts and authenticates each frame. Wrong-key, malformed, modified and replayed/out-of-order frames do not refresh the watchdog.
 - Ending the guide session clears the in-memory session reference. A new advertising session generates a new random key and nonce prefix.
 - Guide UI visually marks the heartbeat as missing after 10 seconds without a message.
