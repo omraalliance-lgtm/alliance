@@ -124,7 +124,6 @@ class _PairingQrScannerScreenState extends State<PairingQrScannerScreen> {
       children: [
         MobileScanner(
           onDetect: _onDetect,
-          formats: const [BarcodeFormat.qrCode],
         ),
         Align(
           alignment: Alignment.bottomCenter,
