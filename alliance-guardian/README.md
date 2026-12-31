@@ -40,7 +40,7 @@ The foreground transport uses `bluetooth_low_energy` 6.2.1:
 - Pilgrim: Central scans, connects, discovers GATT, then writes a heartbeat every two seconds.
 - Guide: Peripheral publishes the service and receives heartbeat writes.
 - Guide UI marks heartbeat as missing after 10 seconds without a message and triggers one foreground system alert/haptic on the state transition. Pilgrim similarly triggers one foreground alert/haptic when sustained weak RSSI becomes separation-suspected.
-- Pilgrim applies a rolling median to RSSI samples, enters weak-signal state below a development threshold, and suspects separation only after sustained weak readings. Recovery requires repeated stronger readings.
+- Pilgrim reads RSSI from the active BLE connection every two seconds, applies a rolling median, enters weak-signal state below a development threshold, and suspects separation only after sustained weak readings. Recovery requires repeated stronger readings.
 - These signal thresholds are adjustable development defaults. They are not equivalent to metres and are not field-calibrated.
 - Advertisement contains no group code, name, phone number or secret.
 - Current service UUID is a development placeholder. Reserve an Alliance-owned UUID before production.
