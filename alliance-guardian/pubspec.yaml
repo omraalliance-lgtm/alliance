@@ -10,6 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   bluetooth_low_energy: ^6.2.1
+  cryptography: ^2.9.0
 
 dev_dependencies:
   flutter_test:
