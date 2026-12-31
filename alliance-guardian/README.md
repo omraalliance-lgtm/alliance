@@ -13,14 +13,16 @@ A separate Flutter mobile companion for Alliance Travel. One app, two roles: **P
 - [x] Guide receives heartbeat writes and marks the stream as missing after 10 seconds without a message.
 - [x] RSSI median filter and sustained weak-signal state machine added to the Pilgrim screen.
 - [x] Unit tests added for weak-signal duration, recovery hysteresis and isolated RSSI spikes.
+- [x] Foreground alert feedback added on both roles using system alert sound and haptic feedback when separation is first suspected.
 - [ ] Cryptographically authenticated pairing and mutual consent.
 - [ ] Encrypted session messages, replay protection and rotating identifiers.
-- [ ] Sound/vibration/local notification alerts and reconnect workflow.
+- [ ] System notifications that can appear when the app is backgrounded, plus reconnect workflow.
+- [ ] Verify sound/haptic behavior on physical Android and iPhone devices.
 - [ ] Real device calibration of RSSI thresholds; current defaults are development values, not a validated 30 m boundary.
 - [ ] Android/iOS runner projects, platform permission configuration, build and physical-device tests.
 - [ ] Background execution and real-device test matrix.
 
-**Honest status:** the foreground BLE code and pure-Dart proximity logic are in the repository, but they have not been built or run on physical phones in this workspace. This is an engineering test, not a finished safety feature. The heartbeat is a simple marker byte, not authentication or encryption. The RSSI estimator only signals weak radio conditions; it cannot determine an exact distance.
+**Honest status:** the foreground BLE code and pure-Dart proximity logic are in the repository, but they have not been built or run on physical phones in this workspace. System sound and haptic feedback are foreground-only best-effort feedback, not guaranteed background notifications. This is an engineering test, not a finished safety feature. The heartbeat is a simple marker byte, not authentication or encryption. The RSSI estimator only signals weak radio conditions; it cannot determine an exact distance.
 
 ## Product decisions
 
@@ -35,7 +37,7 @@ A separate Flutter mobile companion for Alliance Travel. One app, two roles: **P
 The foreground transport uses `bluetooth_low_energy` 6.2.1:
 - Pilgrim: Central scans, connects, discovers GATT, then writes a heartbeat every two seconds.
 - Guide: Peripheral publishes the service and receives heartbeat writes.
-- Guide UI marks heartbeat as missing after 10 seconds without a message.
+- Guide UI marks heartbeat as missing after 10 seconds without a message and triggers one foreground system alert/haptic on the state transition. Pilgrim similarly triggers one foreground alert/haptic when sustained weak RSSI becomes separation-suspected.
 - Pilgrim applies a rolling median to RSSI samples, enters weak-signal state below a development threshold, and suspects separation only after sustained weak readings. Recovery requires repeated stronger readings.
 - These signal thresholds are adjustable development defaults. They are not equivalent to metres and are not field-calibrated.
 - Advertisement contains no group code, name, phone number or secret.
