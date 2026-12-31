@@ -90,6 +90,20 @@ class GuardianBleService {
     await stopScanning();
     if (_cryptoSession == null) throw StateError('أدخل رمز الربط الذي أنشأه المرشد أولاً.');
     await _central.connect(peripheral);
+    // A protected heartbeat is 38 bytes, larger than the default 20-byte
+    // ATT payload. Negotiate MTU on Android and verify the platform's limit
+    // before attempting any encrypted writes (iOS reports its write limit).
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      await _central.requestMTU(peripheral, mtu: 64);
+    }
+    final maxWriteLength = await _central.getMaximumWriteLength(
+      peripheral,
+      type: GATTCharacteristicWriteType.withResponse,
+    );
+    if (maxWriteLength < GuardianCryptoSession.heartbeatFrameLength) {
+      await _central.disconnect(peripheral);
+      throw StateError('اتصال البلوتوث لا يدعم حجم رسالة التشفير المطلوبة. حدّث MTU أو جرّب جهازاً آخر.');
+    }
     final services = await _central.discoverGATT(peripheral);
     GATTCharacteristic? heartbeat;
     for (final service in services) {
