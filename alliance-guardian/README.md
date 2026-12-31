@@ -14,6 +14,8 @@ A separate Flutter mobile companion for Alliance Travel. One app, two roles: **P
 - [x] RSSI median filter and sustained weak-signal state machine added to the Pilgrim screen.
 - [x] Unit tests added for weak-signal duration, recovery hysteresis and isolated RSSI spikes.
 - [x] Foreground alert feedback added on both roles using system alert sound and haptic feedback when separation is first suspected.
+- [x] Pilgrim RSSI monitoring is scoped to the currently connected Guide, so unrelated nearby Guardian devices cannot trigger its separation state.
+- [x] GitHub Actions workflow added to run Flutter dependency resolution, static analysis and unit tests on Guardian changes.
 - [ ] Cryptographically authenticated pairing and mutual consent.
 - [ ] Encrypted session messages, replay protection and rotating identifiers.
 - [ ] System notifications that can appear when the app is backgrounded, plus reconnect workflow.
