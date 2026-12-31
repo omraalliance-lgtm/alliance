@@ -1,9 +1,10 @@
 import 'dart:async';
 import 'dart:typed_data';
+import 'guardian_crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:bluetooth_low_energy/bluetooth_low_energy.dart';
 
-/// Foreground BLE transport. This first connection test is not authenticated.
+/// Foreground BLE transport with authenticated, encrypted heartbeat frames.
 class GuardianBleService {
   GuardianBleService({CentralManager? centralManager, PeripheralManager? peripheralManager})
       : _central = centralManager ?? CentralManager(),
@@ -14,9 +15,16 @@ class GuardianBleService {
     _peripheral.characteristicWriteRequested.listen((event) async {
       if (event.characteristic.uuid != heartbeatUuid) return;
       final value = event.request.value;
-      if (value.isNotEmpty && value.first == heartbeatMarker) {
-        _lastHeartbeat = DateTime.now();
-        if (!_heartbeats.isClosed) _heartbeats.add(_lastHeartbeat!);
+      final crypto = _cryptoSession;
+      if (crypto != null) {
+        try {
+          if (await crypto.verifyHeartbeat(value)) {
+            _lastHeartbeat = DateTime.now();
+            if (!_heartbeats.isClosed) _heartbeats.add(_lastHeartbeat!);
+          }
+        } catch (_) {
+          // Invalid/authentication-failed frames never refresh the watchdog.
+        }
       }
       await _peripheral.respondWriteRequest(event.request);
     });
@@ -24,7 +32,7 @@ class GuardianBleService {
 
   static final UUID serviceUuid = UUID.fromString('7b8e0001-6a2f-4f3c-9d51-414c4c49414e');
   static final UUID heartbeatUuid = UUID.fromString('7b8e0003-6a2f-4f3c-9d51-414c4c49414e');
-  static const int heartbeatMarker = 0xA1;
+  static const int heartbeatMarker = GuardianCryptoSession.heartbeatMarker;
 
   final CentralManager _central;
   final PeripheralManager _peripheral;
@@ -41,8 +49,9 @@ class GuardianBleService {
   Peripheral? _connectedPeripheral;
   GATTCharacteristic? _remoteHeartbeatCharacteristic, _heartbeatCharacteristic;
   DateTime? _lastHeartbeat;
+  GuardianCryptoSession? _cryptoSession;
 
-  Future<bool> requestPermissions() async {
+  /// Installs a one-session secret transferred out-of-band by the users.\n  void configureSession(String pairingBundle) {\n    _cryptoSession = GuardianCryptoSession.fromPairingBundle(pairingBundle);\n    _lastHeartbeat = null;\n  }\n\n  void clearSession() {\n    _cryptoSession = null;\n    _lastHeartbeat = null;\n  }\n\n  Future<bool> requestPermissions() async {
     if (defaultTargetPlatform == TargetPlatform.android) {
       final centralAllowed = await _central.authorize();
       if (!centralAllowed) return false;
@@ -69,6 +78,7 @@ class GuardianBleService {
   Future<void> connectToGuide(Peripheral peripheral) async {
     if (_disposed) throw StateError('Guardian BLE service is disposed.');
     await stopScanning();
+    if (_cryptoSession == null) throw StateError('أدخل رمز الربط الذي أنشأه المرشد أولاً.');
     await _central.connect(peripheral);
     final services = await _central.discoverGATT(peripheral);
     GATTCharacteristic? heartbeat;
@@ -97,8 +107,11 @@ class GuardianBleService {
     final peripheral = _connectedPeripheral;
     final characteristic = _remoteHeartbeatCharacteristic;
     if (peripheral == null || characteristic == null) throw StateError('لا يوجد اتصال بالمرشد.');
+    final crypto = _cryptoSession;
+    if (crypto == null) throw StateError('جلسة التشفير غير مهيأة.');
+    final encryptedFrame = await crypto.encryptHeartbeat();
     await _central.writeCharacteristic(peripheral, characteristic,
-      value: Uint8List.fromList([heartbeatMarker]),
+      value: encryptedFrame,
       type: GATTCharacteristicWriteType.withResponse);
   }
 
@@ -140,6 +153,7 @@ class GuardianBleService {
     await stopScanning();
     await disconnectGuide();
     await stopGuideAdvertisement();
+    clearSession();
     _disposed = true;
     await _discoveries.close();
     await _heartbeats.close();
