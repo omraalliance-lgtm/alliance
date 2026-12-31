@@ -162,6 +162,7 @@ class _PilgrimScreenState extends State<PilgrimScreen> {
   Timer? _proximityTimer;
   Timer? _rssiTimer;
   bool _readingRssi = false;
+  bool _sendingHeartbeat = false;
   final GuardianProximityMonitor _proximity = GuardianProximityMonitor();
   bool _proximityAlerted = false;
 
@@ -224,17 +225,27 @@ class _PilgrimScreenState extends State<PilgrimScreen> {
       unawaited(_sampleConnectedRssi());
       _rssiTimer = Timer.periodic(const Duration(seconds: 2), (_) => _sampleConnectedRssi());
       _heartbeatTimer = Timer.periodic(const Duration(seconds: 2), (_) async {
-        try { await _ble.sendHeartbeat(); }
-        catch (error) {
+        // Do not overlap GATT writes: ordered sequence numbers must arrive in order.
+        if (_sendingHeartbeat || !_connected) return;
+        _sendingHeartbeat = true;
+        try {
+          await _ble.sendHeartbeat();
+        } catch (error) {
           _heartbeatTimer?.cancel();
-          if (mounted) setState(() {
-            _connected = false;
-            _rssiTimer?.cancel();
-            _proximity.reset();
-            _proximityAlerted = false;
-            _status = 'انقطع الاتصال: $error';
-          });
+          _rssiTimer?.cancel();
+          if (mounted) {
+            setState(() {
+              _connected = false;
+              _proximity.reset();
+              _proximityAlerted = true;
+              _status = 'انقطع الاتصال بالمرشد: $error';
+            });
+            SystemSound.play(SystemSoundType.alert);
+            HapticFeedback.heavyImpact();
+          }
           unawaited(_ble.disconnectGuide());
+        } finally {
+          _sendingHeartbeat = false;
         }
       });
     } catch (error) {
