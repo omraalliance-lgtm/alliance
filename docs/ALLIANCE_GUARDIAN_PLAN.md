@@ -3,52 +3,62 @@
 ## Product decision
 - Product: one mobile app with two modes: Pilgrim and Guide.
 - Platforms: Android and iOS.
-- Offline-first: no account, cloud service, or internet required for proximity alerts.
-- Initial alert target: approximately 30 metres, configurable by the guide in a later iteration.
-- Existing Alliance Travel website remains intact and independent; this mobile companion must not replace or break it.
+- Offline-first: no account, cloud service, or internet required for the local proximity session.
+- Initial alert target: approximately 30 metres, configurable later and calibrated by field tests.
+- Existing Alliance Travel website remains intact and independent; Guardian must not replace or break it.
+
+## Implementation choice
+- Flutter mobile app.
+- BLE package selected: `bluetooth_low_energy: ^6.2.1`, which documents both Central and Peripheral APIs on Android and iOS.
+- Android minimum SDK for this package: 24.
+- iOS requires a Bluetooth usage description in Info.plist.
+- Physical devices are required for BLE testing; emulators are not valid BLE test devices.
+- Detailed protocol draft: [ALLIANCE_GUARDIAN_BLE_PROTOCOL.md](ALLIANCE_GUARDIAN_BLE_PROTOCOL.md).
 
 ## Important feasibility note
-A static GitHub Pages/PWA website cannot reliably provide continuous Bluetooth Low Energy (BLE) scanning/advertising and background alerts on both Android and iOS. Web Bluetooth support is browser-dependent and does not provide the background behavior required here. Therefore Guardian must be a native mobile app (recommended implementation: Flutter with native BLE/background integrations), not a pretend Bluetooth feature added to index.html.
+A static GitHub Pages/PWA website cannot reliably provide continuous BLE scanning/advertising and background alerts on both Android and iOS. Guardian must be a native mobile app, not a pretend Bluetooth feature added to the existing website.
 
-BLE RSSI is only a rough proximity signal, not a dependable distance meter. Walls, crowds, phones, body position, radio interference, and device models can cause false alerts. “30 m” is a calibrated threshold estimate, not a guaranteed radius. The app must use hysteresis and a sustained-loss timer to reduce false positives, and display “signal weak / check manually” rather than claim an exact distance.
+BLE RSSI is only a rough proximity signal, not a dependable distance meter. Walls, crowds, phone placement, radio interference, and device models can cause false alerts. “30 m” is a calibrated threshold estimate, not a guaranteed radius. Use smoothing, hysteresis and sustained-loss timers. Show “weak signal” or “possible separation” rather than an exact distance.
 
 ## User flow
 1. Guide creates an offline group and displays a short-lived QR/pairing code.
-2. Pilgrim scans/pairs locally with the guide device; no internet is used.
-3. Both devices confirm the group and show a clear active-protection state.
-4. Devices exchange rotating session identifiers over BLE; no phone number, GPS, or personal profile is needed.
-5. The app samples RSSI and smooths it. If the signal remains below the calibrated threshold for a sustained period, both devices issue a local notification, vibration, and optional spoken warning.
-6. When the signal stabilizes again, both devices issue a “connection restored” notice.
-7. Guide view lists locally paired pilgrims and each device's state: nearby, weak signal, separated, or disconnected.
+2. Pilgrim enters/scans the code and discovers the local Guardian service.
+3. Both users confirm the pairing request.
+4. Devices exchange authenticated, rotating session identifiers and heartbeat data over BLE.
+5. App smooths signal readings and evaluates sustained signal loss.
+6. Both devices issue local notification/vibration when separation is suspected, and a recovery notice when the link stabilizes.
+7. Guide view lists locally paired pilgrims and each device state: nearby, weak signal, separation suspected, or disconnected.
 
 ## Pairing and privacy
-- Pairing must require an explicit action and a confirmation on both devices.
-- Use a random session/group identifier and rotating BLE identifiers; do not broadcast names or phone numbers.
-- Store only the minimum group state locally; clear it when the guide ends the group.
+- Pairing requires explicit action and confirmation on both devices.
+- Use a random session identifier, short-lived pairing secret and rotating BLE identifiers.
+- Never broadcast names, phone numbers, or the pairing secret.
+- Store only minimum temporary group state locally; clear it when the session ends.
 - Provide an obvious stop/disconnect control and explain Bluetooth permissions.
 - Do not silently track people. Every pilgrim must opt in and see when protection is active.
+- Use a vetted cryptographic KDF and authenticated messages; do not invent custom cryptography.
 
 ## Technical architecture
 - Flutter app with two modes in one binary.
-- BLE layer: platform-specific Android/iOS implementations, with a reviewed BLE plugin as a starting point.
-- Local state: encrypted/local app storage for temporary pairing state only.
-- Alerts: native local notifications, vibration, and optional text-to-speech.
+- BLE layer uses Central and Peripheral roles as required by each phone/platform.
+- Local state: temporary app storage only; protect session secrets.
+- Alerts: native local notifications, vibration, optional spoken warning.
 - No backend in the first release.
-- Android: handle nearby-device/Bluetooth permissions and foreground service requirements where applicable.
-- iOS: declare Bluetooth usage descriptions and background capabilities only where supported; iOS may suspend background work and restrict BLE advertising/scanning. Do not promise uninterrupted background detection on iPhone until validated on real devices.
+- Android: handle nearby-device/Bluetooth permissions and foreground-service requirements where applicable.
+- iOS: declare Bluetooth usage descriptions and evaluate supported background modes only after foreground BLE works. iOS may suspend background work; uninterrupted background detection is not guaranteed.
 
 ## MVP milestones
-1. UX prototype: role chooser, guide group creation, pilgrim pairing, active state, alerts screen.
-2. BLE proof of concept: Android-to-Android and iPhone-to-iPhone pairing and RSSI sampling.
-3. Cross-platform tests: Android-to-iPhone and iPhone-to-Android, screen locked, app backgrounded, battery saver, crowded indoor/outdoor conditions.
-4. Tune signal smoothing, separation timeout, reconnect logic, and false-positive rate.
-5. Add accessibility, Arabic/French/English, large controls, and optional voice alerts.
+1. UX prototype: role chooser, group creation, pilgrim pairing, active state, alerts screen.
+2. BLE proof of concept: foreground discovery, advertising, GATT handshake and RSSI sampling.
+3. Cross-platform tests: Android↔Android, iPhone↔iPhone and cross-platform, including locked screen and background.
+4. Tune smoothing, separation timeout, reconnect logic and false-positive rate.
+5. Add accessibility, Arabic/French/English, large controls and optional voice alerts.
 6. Release signed Android/iOS builds only after field testing and platform permission review.
 
 ## MVP acceptance criteria
 - Both roles can pair locally without internet.
-- Both devices receive a separation alert after a sustained weak/lost signal and a recovery alert after reconnection.
-- The UI clearly distinguishes weak signal from confirmed disconnection.
+- Both devices receive a separation alert after sustained weak/lost signal and a recovery alert after reconnection.
+- UI distinguishes weak signal from confirmed disconnection.
 - No exact-distance guarantee is shown.
 - Pairing can be stopped and local session data cleared.
 - Existing Alliance Travel web files and GitHub Pages deployment remain unchanged.
@@ -58,4 +68,4 @@ BLE RSSI is only a rough proximity signal, not a dependable distance meter. Wall
 - iOS background behavior is constrained by the operating system.
 - Some Android vendors aggressively stop background processes.
 - A phone with Bluetooth disabled, battery exhausted, or app force-stopped cannot be monitored.
-- This is a supplementary group-safety aid, not a replacement for headcounts, guide supervision, or emergency procedures.
+- Guardian is a supplementary group-safety aid, not a replacement for headcounts, guide supervision, or emergency procedures.
