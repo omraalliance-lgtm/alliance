@@ -1,7 +1,7 @@
 name: alliance_guardian
 description: Offline-first pilgrim and guide companion for Alliance Travel.
 publish_to: 'none'
-version: 0.3.1+4
+version: 0.4.0+5
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -9,10 +9,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  bluetooth_low_energy: ^6.2.1
-  cryptography: ^2.9.0
-  qr_flutter: ^4.1.0
-  mobile_scanner: ^7.5.1
+  geolocator: ^13.0.2
+  shared_preferences: ^2.3.2
+  url_launcher: ^6.3.1
 
 dev_dependencies:
   flutter_test:
