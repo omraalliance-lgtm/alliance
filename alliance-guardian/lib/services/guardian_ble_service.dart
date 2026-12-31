@@ -51,7 +51,18 @@ class GuardianBleService {
   DateTime? _lastHeartbeat;
   GuardianCryptoSession? _cryptoSession;
 
-  /// Installs a one-session secret transferred out-of-band by the users.\n  void configureSession(String pairingBundle) {\n    _cryptoSession = GuardianCryptoSession.fromPairingBundle(pairingBundle);\n    _lastHeartbeat = null;\n  }\n\n  void clearSession() {\n    _cryptoSession = null;\n    _lastHeartbeat = null;\n  }\n\n  Future<bool> requestPermissions() async {
+  /// Installs a one-session secret transferred out-of-band by the users.
+  void configureSession(String pairingBundle) {
+    _cryptoSession = GuardianCryptoSession.fromPairingBundle(pairingBundle);
+    _lastHeartbeat = null;
+  }
+
+  void clearSession() {
+    _cryptoSession = null;
+    _lastHeartbeat = null;
+  }
+
+  Future<bool> requestPermissions() async {
     if (defaultTargetPlatform == TargetPlatform.android) {
       final centralAllowed = await _central.authorize();
       if (!centralAllowed) return false;
