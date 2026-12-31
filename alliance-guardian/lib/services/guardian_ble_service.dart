@@ -1,71 +1,60 @@
 import 'dart:async';
 import 'dart:typed_data';
-
 import 'package:flutter/foundation.dart';
 import 'package:bluetooth_low_energy/bluetooth_low_energy.dart';
 
-/// First foreground BLE transport for Alliance Guardian.
-///
-/// This provides discovery and service advertising only. It deliberately does
-/// not claim authenticated pairing or background monitoring. Those must be
-/// added and tested before the UI describes a session as protected.
+/// Foreground BLE transport. This first connection test is not authenticated.
 class GuardianBleService {
-  GuardianBleService({
-    CentralManager? centralManager,
-    PeripheralManager? peripheralManager,
-  })  : _central = centralManager ?? CentralManager(),
+  GuardianBleService({CentralManager? centralManager, PeripheralManager? peripheralManager})
+      : _central = centralManager ?? CentralManager(),
         _peripheral = peripheralManager ?? PeripheralManager() {
     _central.discovered.listen((event) {
-      if (!_disposed) {
-        _discoveries.add(
-          GuardianBleDevice(
-            peripheral: event.peripheral,
-            rssi: event.rssi,
-          ),
-        );
+      if (!_disposed) _discoveries.add(GuardianBleDevice(peripheral: event.peripheral, rssi: event.rssi));
+    });
+    _peripheral.characteristicWriteRequested.listen((event) async {
+      if (event.characteristic.uuid != heartbeatUuid) return;
+      final value = event.request.value;
+      if (value.isNotEmpty && value.first == heartbeatMarker) {
+        _lastHeartbeat = DateTime.now();
+        if (!_heartbeats.isClosed) _heartbeats.add(_lastHeartbeat!);
       }
+      await _peripheral.respondWriteRequest(event.request);
     });
   }
 
-  static final UUID serviceUuid = UUID.fromString(
-    '7b8e0001-6a2f-4f3c-9d51-414c4c49414e',
-  );
-  static final UUID heartbeatUuid = UUID.fromString(
-    '7b8e0003-6a2f-4f3c-9d51-414c4c49414e',
-  );
+  static final UUID serviceUuid = UUID.fromString('7b8e0001-6a2f-4f3c-9d51-414c4c49414e');
+  static final UUID heartbeatUuid = UUID.fromString('7b8e0003-6a2f-4f3c-9d51-414c4c49414e');
+  static const int heartbeatMarker = 0xA1;
 
   final CentralManager _central;
   final PeripheralManager _peripheral;
-  final StreamController<GuardianBleDevice> _discoveries =
-      StreamController<GuardianBleDevice>.broadcast();
+  final StreamController<GuardianBleDevice> _discoveries = StreamController<GuardianBleDevice>.broadcast();
+  final StreamController<DateTime> _heartbeats = StreamController<DateTime>.broadcast();
 
   Stream<GuardianBleDevice> get discoveries => _discoveries.stream;
+  Stream<DateTime> get heartbeats => _heartbeats.stream;
+  DateTime? get lastHeartbeat => _lastHeartbeat;
   BluetoothLowEnergyState get centralState => _central.state;
   BluetoothLowEnergyState get peripheralState => _peripheral.state;
 
-  bool _advertising = false;
-  bool _scanning = false;
-  bool _disposed = false;
-  GATTCharacteristic? _heartbeatCharacteristic;
+  bool _advertising = false, _scanning = false, _disposed = false;
+  Peripheral? _connectedPeripheral;
+  GATTCharacteristic? _remoteHeartbeatCharacteristic, _heartbeatCharacteristic;
+  DateTime? _lastHeartbeat;
 
-  /// Requests the platform Bluetooth permissions exposed by the plugin.
   Future<bool> requestPermissions() async {
-    // The plugin exposes authorize() on Android. On iOS, CoreBluetooth
-    // presents its system authorization flow when the radio is first used.
     if (defaultTargetPlatform == TargetPlatform.android) {
       final centralAllowed = await _central.authorize();
       if (!centralAllowed) return false;
       return _peripheral.authorize();
     }
+    // CoreBluetooth prompts on first use on iOS.
     return true;
   }
 
-  /// Starts foreground scanning for Alliance Guardian service advertisements.
   Future<void> startScanning() async {
     if (_disposed) throw StateError('Guardian BLE service is disposed.');
-    if (_central.state != BluetoothLowEnergyState.poweredOn) {
-      throw StateError('Bluetooth is not powered on or is unavailable.');
-    }
+    if (_central.state != BluetoothLowEnergyState.poweredOn) throw StateError('Bluetooth is not powered on or unavailable.');
     if (_scanning) return;
     await _central.startDiscovery(serviceUUIDs: [serviceUuid]);
     _scanning = true;
@@ -77,43 +66,57 @@ class GuardianBleService {
     _scanning = false;
   }
 
-  /// Starts a foreground GATT service and advertises only its public UUID.
-  ///
-  /// No group code, name, phone number, or session secret is broadcast.
+  Future<void> connectToGuide(Peripheral peripheral) async {
+    if (_disposed) throw StateError('Guardian BLE service is disposed.');
+    await stopScanning();
+    await _central.connect(peripheral);
+    final services = await _central.discoverGATT(peripheral);
+    GATTCharacteristic? heartbeat;
+    for (final service in services) {
+      if (service.uuid != serviceUuid) continue;
+      for (final characteristic in service.characteristics) {
+        if (characteristic.uuid == heartbeatUuid) { heartbeat = characteristic; break; }
+      }
+    }
+    if (heartbeat == null) {
+      await _central.disconnect(peripheral);
+      throw StateError('لم نعثر على قناة الاتصال الخاصة بـ Alliance Guardian.');
+    }
+    _connectedPeripheral = peripheral;
+    _remoteHeartbeatCharacteristic = heartbeat;
+  }
+
+  Future<void> sendHeartbeat() async {
+    final peripheral = _connectedPeripheral;
+    final characteristic = _remoteHeartbeatCharacteristic;
+    if (peripheral == null || characteristic == null) throw StateError('لا يوجد اتصال بالمرشد.');
+    await _central.writeCharacteristic(peripheral, characteristic,
+      value: Uint8List.fromList([heartbeatMarker]),
+      type: GATTCharacteristicWriteType.withResponse);
+  }
+
+  Future<void> disconnectGuide() async {
+    final peripheral = _connectedPeripheral;
+    if (peripheral != null) await _central.disconnect(peripheral);
+    _connectedPeripheral = null;
+    _remoteHeartbeatCharacteristic = null;
+  }
+
   Future<void> startGuideAdvertisement() async {
     if (_disposed) throw StateError('Guardian BLE service is disposed.');
-    if (_peripheral.state != BluetoothLowEnergyState.poweredOn) {
-      throw StateError('Bluetooth is not powered on or is unavailable.');
-    }
+    if (_peripheral.state != BluetoothLowEnergyState.poweredOn) throw StateError('Bluetooth is not powered on or unavailable.');
     if (_advertising) return;
-
     final characteristic = GATTCharacteristic.mutable(
       uuid: heartbeatUuid,
-      properties: [
-        GATTCharacteristicProperty.read,
-        GATTCharacteristicProperty.write,
-        GATTCharacteristicProperty.notify,
-      ],
-      permissions: [
-        GATTCharacteristicPermission.read,
-        GATTCharacteristicPermission.write,
-      ],
+      properties: [GATTCharacteristicProperty.write],
+      permissions: [GATTCharacteristicPermission.write],
       descriptors: const [],
     );
-
-    final service = GATTService(
-      uuid: serviceUuid,
-      isPrimary: true,
-      includedServices: const [],
-      characteristics: [characteristic],
-    );
-
+    final service = GATTService(uuid: serviceUuid, isPrimary: true,
+      includedServices: const [], characteristics: [characteristic]);
     _heartbeatCharacteristic = characteristic;
-
     await _peripheral.addService(service);
-    await _peripheral.startAdvertising(
-      Advertisement(serviceUUIDs: [serviceUuid]),
-    );
+    await _peripheral.startAdvertising(Advertisement(serviceUUIDs: [serviceUuid]));
     _advertising = true;
   }
 
@@ -125,24 +128,20 @@ class GuardianBleService {
     _heartbeatCharacteristic = null;
   }
 
-  /// Stops foreground radio activity and closes event streams.
   Future<void> dispose() async {
     if (_disposed) return;
     await stopScanning();
+    await disconnectGuide();
     await stopGuideAdvertisement();
     _disposed = true;
     await _discoveries.close();
+    await _heartbeats.close();
   }
 }
 
 class GuardianBleDevice {
-  const GuardianBleDevice({
-    required this.peripheral,
-    required this.rssi,
-  });
-
+  const GuardianBleDevice({required this.peripheral, required this.rssi});
   final Peripheral peripheral;
-
-  /// Raw RSSI in dBm. This is a signal indicator, not a distance in metres.
+  /// Signal strength only; not a distance measurement.
   final int rssi;
 }
