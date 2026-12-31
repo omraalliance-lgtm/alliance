@@ -23,13 +23,22 @@ void main() {
       expect(await receiver.verifyHeartbeat(frame), isFalse);
     });
 
-    test('rejects tampered frames and wrong pairing keys', () async {
+    test('rejects tampered frames', () async {
       final bundle = await GuardianCryptoSession.createPairingBundle();
-      final otherBundle = await GuardianCryptoSession.createPairingBundle();
       final sender = GuardianCryptoSession.fromPairingBundle(bundle);
+      final receiver = GuardianCryptoSession.fromPairingBundle(bundle);
+      final frame = await sender.encryptHeartbeat();
+      frame[21] ^= 0x01;
+
+      expect(await receiver.verifyHeartbeat(frame), isFalse);
+    });
+
+    test('rejects a heartbeat encrypted with a different pairing key', () async {
+      final senderBundle = await GuardianCryptoSession.createPairingBundle();
+      final otherBundle = await GuardianCryptoSession.createPairingBundle();
+      final sender = GuardianCryptoSession.fromPairingBundle(senderBundle);
       final receiver = GuardianCryptoSession.fromPairingBundle(otherBundle);
       final frame = await sender.encryptHeartbeat();
-      frame[9] ^= 0x01;
 
       expect(await receiver.verifyHeartbeat(frame), isFalse);
     });
