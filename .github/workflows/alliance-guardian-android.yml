@@ -1,0 +1,90 @@
+name: Alliance Guardian Android build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'alliance-guardian/**'
+      - '.github/workflows/alliance-guardian-android.yml'
+
+jobs:
+  android-debug-apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: alliance-guardian
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate Android runner
+        run: flutter create . --platforms=android --org com.alliancetravel
+
+      - name: Configure Android BLE permissions and minimum SDK
+        working-directory: .
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          manifest = Path("alliance-guardian/android/app/src/main/AndroidManifest.xml")
+          tree = ET.parse(manifest)
+          root = tree.getroot()
+          android = "{http://schemas.android.com/apk/res/android}"
+          permissions = [
+              ("android.permission.BLUETOOTH", {"maxSdkVersion": "30"}),
+              ("android.permission.BLUETOOTH_ADMIN", {"maxSdkVersion": "30"}),
+              ("android.permission.BLUETOOTH_SCAN", {"usesPermissionFlags": "neverForLocation"}),
+              ("android.permission.BLUETOOTH_CONNECT", {}),
+              ("android.permission.BLUETOOTH_ADVERTISE", {}),
+          ]
+          existing = {
+              item.get(android + "name")
+              for item in root.findall("uses-permission")
+          }
+          for name, attrs in permissions:
+              if name in existing:
+                  continue
+              node = ET.Element("uses-permission")
+              node.set(android + "name", name)
+              for key, value in attrs.items():
+                  node.set(android + key, value)
+              root.insert(0, node)
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+          tree.write(manifest, encoding="utf-8", xml_declaration=True)
+
+          gradle_kts = Path("alliance-guardian/android/app/build.gradle.kts")
+          gradle_groovy = Path("alliance-guardian/android/app/build.gradle")
+          if gradle_kts.exists():
+              text = gradle_kts.read_text()
+              text = text.replace("minSdk = flutter.minSdkVersion", "minSdk = 24")
+              gradle_kts.write_text(text)
+          elif gradle_groovy.exists():
+              text = gradle_groovy.read_text()
+              text = text.replace("minSdkVersion flutter.minSdkVersion", "minSdkVersion 24")
+              gradle_groovy.write_text(text)
+          else:
+              raise SystemExit("Android app Gradle file not found")
+          PY
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Build debug APK
+        run: flutter build apk --debug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: alliance-guardian-android-debug
+          path: alliance-guardian/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
