@@ -5,64 +5,72 @@ A separate Flutter mobile companion for Alliance Travel. One app, two roles: **P
 ## Current implementation status
 
 - [x] Arabic role selection and separate Pilgrim / Guide screens.
-- [x] BLE plugin dependency added: `bluetooth_low_energy: ^6.2.1`.
-- [x] Foreground BLE scan for the Guardian service UUID.
-- [x] Foreground GATT service registration and service-UUID advertising in Guide mode.
-- [x] Pilgrim screen displays discovered Guardian advertisements and raw RSSI.
-- [ ] Connect to a discovered phone and complete a real GATT handshake.
-- [ ] Secure, mutually confirmed pairing and group-code workflow.
-- [ ] Heartbeat protocol, RSSI filtering, separation-state machine and local alerts.
+- [x] BLE dependency: `bluetooth_low_energy: ^6.2.1`.
+- [x] Foreground BLE discovery filtered by the Guardian service UUID.
+- [x] Guide publishes a GATT service and advertises its public service UUID.
+- [x] Pilgrim can connect to a discovered Guide and resolve the heartbeat characteristic.
+- [x] Pilgrim sends a foreground heartbeat every 2 seconds.
+- [x] Guide receives heartbeat writes and marks the stream as missing after 10 seconds without a message.
+- [x] Raw RSSI is displayed as dBm; it is not converted to metres.
+- [ ] Cryptographically authenticated pairing and mutual consent.
+- [ ] Encrypted session messages, replay protection and rotating identifiers.
+- [ ] Sound/vibration/local notification alerts and reconnect workflow.
+- [ ] RSSI smoothing and field-calibrated proximity state machine.
+- [ ] Android/iOS project scaffolding, platform permission configuration, build and physical-device tests.
 - [ ] Background execution and real-device test matrix.
 
-**Honest status:** the app now contains the first BLE discovery/advertising code path, but it has not been built or run on physical phones in this workspace. Do not treat discovery as pairing, proximity monitoring, or a safety alert. The UI labels this as an early foreground test.
+**Honest status:** foreground connect + heartbeat code is now in the source, but it has not been built or run on physical phones in this workspace. It is an engineering test, not a finished safety feature. The heartbeat is a simple marker byte, not authentication or encryption. The UI warns users not to rely on it for protection.
 
 ## Product decisions
 
 - Android and iOS target; one app with Pilgrim and Guide modes.
-- Offline-first local BLE session; no internet account or backend required.
+- Offline local BLE session; no internet account or backend required.
 - Approximate separation target: 30 m. RSSI is not a reliable distance measurement.
 - Arabic-first interface and Alliance Travel visual identity.
 - No names or phone numbers in BLE advertisements.
 
 ## BLE implementation
 
-The first transport uses `bluetooth_low_energy` 6.2.1, which provides Central and Peripheral APIs:
-- Pilgrim: Central scans for the Alliance Guardian service UUID.
-- Guide: Peripheral publishes a GATT service and advertises its public service UUID.
+The first foreground transport uses `bluetooth_low_energy` 6.2.1:
+- Pilgrim: Central scans, connects, discovers GATT, then writes a heartbeat every two seconds.
+- Guide: Peripheral publishes the service and receives heartbeat writes.
+- The Guide screen marks the heartbeat as missing after 10 seconds without a message, but currently this is a visual status only.
 - Advertisement contains no group code, name, phone number or secret.
-- Raw RSSI is displayed as dBm only; it is not converted to metres.
+- Current service UUID is a development placeholder. Reserve an Alliance-owned UUID before production.
 
-The current service UUID is a development placeholder. Generate and reserve an Alliance Travel UUID before production distribution.
+## Platform setup still required
 
-## Platform setup
-
-### Android
-- Android minimum SDK must be 24 or higher.
-- Add the Bluetooth permissions required by the plugin to `android/app/src/main/AndroidManifest.xml`.
-- Android 12+ requires the appropriate runtime nearby-device permissions. Review the plugin documentation and request permissions at runtime.
-- Test scanning and advertising on real devices; emulators do not provide BLE.
-
-### iOS
-- Add `NSBluetoothAlwaysUsageDescription` to `ios/Runner/Info.plist` with a clear user-facing explanation.
-- iOS system authorization appears when CoreBluetooth is first used.
-- Background scanning/advertising is not implemented. iOS background execution is system-controlled and cannot be promised continuously.
-
-### Build requirements
-- Android builds can be produced on Windows after Flutter and Android SDK setup.
-- iOS builds require macOS and Xcode. A cloud macOS build may create an iOS artifact, but device installation/testing still needs Apple signing and provisioning.
-
-## Developer setup
-
-From this directory:
+The repository currently contains the Dart source and package configuration, but does not yet contain generated Android/iOS runner projects. On a computer with Flutter installed, run from `alliance-guardian`:
 
 ```bash
 flutter create . --platforms android,ios
 flutter pub get
+```
+
+Preserve `lib/main.dart`, `lib/services/guardian_ble_service.dart`, and `pubspec.yaml` when generating platform folders.
+
+### Android
+- Android minimum SDK 24 or higher.
+- Add the Bluetooth permissions required by the plugin to `android/app/src/main/AndroidManifest.xml`.
+- Android 12+ needs nearby-device runtime permissions. The plugin exposes Android authorization methods.
+- Test on physical devices; BLE does not work on emulators.
+
+### iOS
+- Add `NSBluetoothAlwaysUsageDescription` to `ios/Runner/Info.plist`.
+- iOS prompts for CoreBluetooth authorization on first use.
+- Background scanning/advertising is not implemented and cannot be guaranteed continuously by iOS.
+
+### Build requirements
+- Android builds can be produced on Windows after Flutter and Android SDK setup.
+- iOS builds require macOS and Xcode. Cloud macOS build may create an artifact, but installation/testing still requires Apple signing and provisioning.
+
+## Developer checks
+
+```bash
+flutter pub get
 flutter analyze
 flutter test
 ```
-
-If `flutter create` is run in an existing folder, preserve `lib/main.dart`, `lib/services/guardian_ble_service.dart`, and `pubspec.yaml`. Then configure the Android manifest and iOS Info.plist as described above.
 
 ## Test matrix before release
 
