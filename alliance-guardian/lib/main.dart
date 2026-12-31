@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'services/guardian_ble_service.dart';
 import 'services/guardian_proximity_monitor.dart';
 
@@ -87,6 +88,7 @@ class _PilgrimScreenState extends State<PilgrimScreen> {
   Timer? _heartbeatTimer;
   Timer? _proximityTimer;
   final GuardianProximityMonitor _proximity = GuardianProximityMonitor();
+  bool _proximityAlerted = false;
 
   @override
   void initState() {
@@ -94,8 +96,14 @@ class _PilgrimScreenState extends State<PilgrimScreen> {
     _proximityTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       final state = _proximity.evaluate();
       if (!mounted) return;
-      if (state == GuardianProximityState.separationSuspected) {
+      if (state == GuardianProximityState.separationSuspected && !_proximityAlerted) {
+        _proximityAlerted = true;
+        SystemSound.play(SystemSoundType.alert);
+        HapticFeedback.heavyImpact();
         setState(() => _status = 'تحذير: الإشارة ضعيفة باستمرار، يُحتمل أن المعتمر ابتعد.');
+      } else if (state == GuardianProximityState.nearby && _proximityAlerted) {
+        _proximityAlerted = false;
+        setState(() => _status = 'عادت الإشارة إلى المستوى الجيد.');
       }
     });
     _subscription = _ble.discoveries.listen((device) {
@@ -135,7 +143,7 @@ class _PilgrimScreenState extends State<PilgrimScreen> {
         final allowed = await _ble.requestPermissions();
         if (!allowed) throw StateError('لم يتم منح صلاحية البلوتوث.');
         await _ble.startScanning();
-        if (mounted) setState(() { _scanning = true; _devices.clear(); _proximity.reset(); _status = 'البحث جارٍ عن أجهزة Alliance Guardian...'; });
+        if (mounted) setState(() { _scanning = true; _devices.clear(); _proximity.reset(); _proximityAlerted = false; _status = 'البحث جارٍ عن أجهزة Alliance Guardian...'; });
       }
     } catch (error) {
       if (mounted) setState(() => _status = 'تعذر تشغيل البلوتوث: $error');
@@ -208,6 +216,10 @@ class _GuideScreenState extends State<GuideScreen> {
         _separationSuspected = lost;
         _status = lost ? 'تنبيه: لم تصل إشارة المتابعة منذ أكثر من 10 ثوانٍ.' : 'الاتصال يستقبل إشارات المتابعة.';
       });
+      if (lost) {
+        SystemSound.play(SystemSoundType.alert);
+        HapticFeedback.heavyImpact();
+      }
     });
   }
 
