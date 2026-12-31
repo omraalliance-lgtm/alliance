@@ -1,7 +1,7 @@
 name: alliance_guardian
 description: Offline-first pilgrim and guide companion for Alliance Travel.
 publish_to: 'none'
-version: 0.2.0+2
+version: 0.3.0+3
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -9,7 +9,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  # Supports both BLE Central (scan/connect) and Peripheral (advertise/GATT).
   bluetooth_low_energy: ^6.2.1
 
 dev_dependencies:
