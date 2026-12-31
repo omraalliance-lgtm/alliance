@@ -1,6 +1,6 @@
 # Alliance Guardian — BLE protocol draft
 
-Status: foreground discovery, connection and a simple heartbeat exchange are now implemented in Dart source. This has not yet been built or tested on physical phones. It is not a production safety system.
+Status: foreground discovery, connection and a simple heartbeat exchange are present in Dart source. A pure-Dart RSSI smoothing and sustained-weak-signal state machine has also been added with unit tests. This has not yet been built or tested on physical phones. It is not a production safety system.
 
 ## Selected transport
 
@@ -17,12 +17,25 @@ The package supports Central and Peripheral roles, scanning, connecting, GATT di
 - Pilgrim writes a one-byte heartbeat marker every two seconds.
 - Guide acknowledges writes and records the last heartbeat time.
 - Guide UI visually marks the heartbeat as missing after 10 seconds without a message.
+- Pilgrim applies a rolling median filter to RSSI samples and uses separate weak/recovery thresholds (hysteresis). A sustained weak signal is marked as separation-suspected.
+- Unit tests cover sustained weak signal, recovery after repeated strong samples, and one isolated weak-signal spike.
 - This is a basic transport test only: the marker is not authenticated or encrypted, and there is no sound/vibration notification yet.
-- Raw RSSI is shown only as dBm. It is not converted to distance.
+- RSSI is shown as dBm. It is not converted to distance.
 
 Development UUIDs (replace before production):
 - Service: `7b8e0001-6a2f-4f3c-9d51-414c4c49414e`
 - Heartbeat characteristic: `7b8e0003-6a2f-4f3c-9d51-414c4c49414e`
+
+## Proximity state machine
+
+Current development defaults:
+- Rolling median window: 5 RSSI samples.
+- Weak signal threshold: -85 dBm.
+- Recovery threshold: -78 dBm.
+- Separation-suspected after 10 seconds of sustained weak signal.
+- Recovery after 3 consecutive strong filtered samples.
+- Values are engineering starting points only. They require field calibration for phone models, body placement, crowds, buildings and outdoor use.
+- 30 m is a requested operating target, not a measurable RSSI distance guarantee.
 
 ## Next: secure pairing and protocol
 
@@ -34,16 +47,6 @@ Development UUIDs (replace before production):
 6. End-session invalidates the key and clears temporary local data.
 
 The public service UUID is only a discovery hint, not identity or a secret. The current heartbeat marker must never be treated as proof of identity.
-
-## Proximity state machine
-
-Suggested starting values for field calibration only:
-- Heartbeat interval: 2 seconds while foregrounded.
-- Mark heartbeat missing after 10 seconds without a message (current visual watchdog).
-- Smooth RSSI with rolling median or exponential moving average.
-- Enter weak-signal state only after several consecutive weak samples.
-- Use hysteresis for recovery and sustained-loss thresholds to reduce false alarms.
-- The 30 m preference is a field-tuned alert profile, not a physical distance measurement.
 
 ## Platform constraints
 
@@ -57,10 +60,11 @@ Suggested starting values for field calibration only:
 
 - [ ] Generate Android/iOS runner projects and configure permissions.
 - [ ] Build with Flutter and resolve analyzer/compiler issues.
+- [ ] Run the RSSI monitor unit tests.
 - [ ] Verify BLE permission flow on supported Android versions and iOS.
 - [ ] Verify service advertising, discovery, connection and heartbeat on Android ↔ Android, iPhone ↔ iPhone, Android ↔ iPhone.
 - [ ] Add authenticated pairing, encryption and replay rejection.
-- [ ] Add heartbeat loss/reconnect handling and RSSI smoothing/hysteresis.
+- [ ] Add heartbeat loss/reconnect handling and calibrate RSSI thresholds.
 - [ ] Add local notification, sound and vibration behavior.
 - [ ] Test locked screen, background, battery saver and Bluetooth toggled off/on.
 - [ ] Measure false-positive and missed-alert rates in crowds and indoors.
