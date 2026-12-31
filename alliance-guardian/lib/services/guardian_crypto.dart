@@ -1,28 +1,25 @@
 import 'dart:convert';
-import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
 
 /// One-session AES-256-GCM protection for Guardian heartbeat frames.
 ///
-/// The pairing bundle is a 256-bit random key plus a 32-bit nonce prefix.
-/// Share the bundle out-of-band with the intended partner; never send it over
-/// the public BLE discovery service.
+/// The pairing bundle is a fresh 256-bit random key. Share it out-of-band
+/// with the intended partner; it is never sent over the public BLE service.
 class GuardianCryptoSession {
-  GuardianCryptoSession._(this._key, this._noncePrefix);
+  GuardianCryptoSession._(this._key);
 
   static const int protocolVersion = 1;
   static const int heartbeatMarker = 0xA1;
   static const int _keyLength = 32;
-  static const int _prefixLength = 4;
   static const int _headerLength = 1 + 8;
+  static const int _nonceLength = 12;
   static const int _tagLength = 16;
 
   static final AesGcm _cipher = AesGcm.with256bits();
 
   final SecretKey _key;
-  final List<int> _noncePrefix;
   int _sendSequence = 0;
   int _lastReceivedSequence = 0;
 
@@ -30,21 +27,16 @@ class GuardianCryptoSession {
   static Future<String> createPairingBundle() async {
     final key = await _cipher.newSecretKey();
     final keyBytes = await key.extractBytes();
-    final random = Random.secure();
-    final prefix = List<int>.generate(_prefixLength, (_) => random.nextInt(256));
-    return base64UrlEncode(<int>[...keyBytes, ...prefix]).replaceAll('=', '');
+    return base64UrlEncode(keyBytes).replaceAll('=', '');
   }
 
   factory GuardianCryptoSession.fromPairingBundle(String bundle) {
     final normalized = bundle.trim().replaceAll(RegExp(r'\s+'), '');
     final decoded = base64Url.decode(base64Url.normalize(normalized));
-    if (decoded.length != _keyLength + _prefixLength) {
+    if (decoded.length != _keyLength) {
       throw const FormatException('رمز الربط غير صالح. أعد نسخه كاملاً من هاتف المرشد.');
     }
-    return GuardianCryptoSession._(
-      SecretKey(decoded.sublist(0, _keyLength)),
-      decoded.sublist(_keyLength),
-    );
+    return GuardianCryptoSession._(SecretKey(decoded));
   }
 
   Future<Uint8List> encryptHeartbeat() async {
@@ -53,25 +45,25 @@ class GuardianCryptoSession {
     }
     final sequence = ++_sendSequence;
     final sequenceBytes = _sequenceBytes(sequence);
-    final nonce = <int>[..._noncePrefix, ...sequenceBytes];
-    final aad = <int>[protocolVersion, ..._noncePrefix, ...sequenceBytes];
+    final aad = <int>[protocolVersion, ...sequenceBytes];
+    // The cryptography package supplies a fresh secure 96-bit nonce.
     final box = await _cipher.encrypt(
       <int>[heartbeatMarker],
       secretKey: _key,
-      nonce: nonce,
       aad: aad,
     );
     return Uint8List.fromList(<int>[
       protocolVersion,
       ...sequenceBytes,
+      ...box.nonce,
       ...box.cipherText,
       ...box.mac.bytes,
     ]);
   }
 
   Future<bool> verifyHeartbeat(List<int> frame) async {
-    // version + sequence + one encrypted byte + 128-bit GCM tag
-    if (frame.length != _headerLength + 1 + _tagLength ||
+    // version + sequence + 96-bit nonce + encrypted byte + 128-bit GCM tag
+    if (frame.length != _headerLength + _nonceLength + 1 + _tagLength ||
         frame[0] != protocolVersion) {
       return false;
     }
@@ -80,14 +72,13 @@ class GuardianCryptoSession {
     final sequence = sequenceData.getUint64(0, Endian.big);
     if (sequence == 0 || sequence <= _lastReceivedSequence) return false;
 
-    final nonce = <int>[..._noncePrefix, ...sequenceBytes];
-    final aad = <int>[protocolVersion, ..._noncePrefix, ...sequenceBytes];
+    final aad = <int>[protocolVersion, ...sequenceBytes];
     try {
       final clear = await _cipher.decrypt(
         SecretBox(
-          frame.sublist(9, 10),
-          nonce: nonce,
-          mac: Mac(frame.sublist(10)),
+          frame.sublist(21, 22),
+          nonce: frame.sublist(9, 21),
+          mac: Mac(frame.sublist(22)),
         ),
         secretKey: _key,
         aad: aad,
