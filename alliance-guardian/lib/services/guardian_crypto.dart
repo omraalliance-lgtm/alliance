@@ -13,6 +13,7 @@ class GuardianCryptoSession {
 
   static const int protocolVersion = 1;
   static const int heartbeatMarker = 0xA1;
+  static const int heartbeatFrameLength = 38;
   static const int _keyLength = 32;
   static const int _headerLength = 1 + 8;
   static const int _nonceLength = 12;
