@@ -60,7 +60,7 @@ Preserve `lib/main.dart`, `lib/services/guardian_ble_service.dart`, `lib/service
 ### Android
 - Android minimum SDK 24 or higher.
 - Add the Bluetooth permissions required by the plugin to `android/app/src/main/AndroidManifest.xml`.
-- Android 12+ needs nearby-device runtime permissions. The plugin exposes Android authorization methods.
+- Android 12+ needs nearby-device runtime permissions. The BLE plugin exposes Android authorization methods. The QR scanner plugin declares `CAMERA` and requests it at runtime; no storage permission is needed for QR scanning.
 - Test on physical devices; BLE does not work on emulators.
 
 ### iOS
@@ -109,3 +109,15 @@ From this directory, run `flutter pub get`, `flutter analyze`, and `flutter test
 ## BLE payload sizing
 
 Encrypted heartbeat frames are 38 bytes. On Android the app requests an ATT MTU of 64 bytes, then checks the platform's maximum write length before sending. If the negotiated/platform limit is too small, the connection is stopped with a clear error rather than attempting an unsupported write. This still requires verification on real Android and iPhone hardware.
+
+
+### QR scanner camera permission
+
+The QR reader uses `mobile_scanner`. Android camera permission is declared by the plugin and requested at runtime; do not add storage permissions for this feature. On iOS, add this entry inside the top-level `<dict>` in `ios/Runner/Info.plist`:
+
+```xml
+<key>NSCameraUsageDescription</key>
+<string>نستعمل الكاميرا لمسح رمز الربط السري الذي يعرضه المرشد في Alliance Guardian.</string>
+```
+
+The app must also include `NSBluetoothAlwaysUsageDescription` for CoreBluetooth. Keep both explanations specific and visible to users.
