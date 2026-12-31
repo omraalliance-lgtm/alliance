@@ -89,13 +89,14 @@ class _PilgrimScreenState extends State<PilgrimScreen> {
   Timer? _proximityTimer;
   final GuardianProximityMonitor _proximity = GuardianProximityMonitor();
   bool _proximityAlerted = false;
+  Object? _activePeripheral;
 
   @override
   void initState() {
     super.initState();
     _proximityTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted || !_connected) return;
       final state = _proximity.evaluate();
-      if (!mounted) return;
       if (state == GuardianProximityState.separationSuspected && !_proximityAlerted) {
         _proximityAlerted = true;
         SystemSound.play(SystemSoundType.alert);
@@ -111,7 +112,11 @@ class _PilgrimScreenState extends State<PilgrimScreen> {
       setState(() {
         final i = _devices.indexWhere((item) => item.peripheral == device.peripheral);
         if (i >= 0) { _devices[i] = device; } else { _devices.add(device); }
-        _proximity.addSample(device.rssi);
+        // Only use RSSI from the Guide currently connected to; nearby unrelated
+        // Guardian devices must never influence this pilgrim's separation alert.
+        if (_connected && device.peripheral == _activePeripheral) {
+          _proximity.addSample(device.rssi);
+        }
       });
     });
   }
@@ -122,10 +127,26 @@ class _PilgrimScreenState extends State<PilgrimScreen> {
     try {
       await _ble.connectToGuide(device.peripheral);
       if (!mounted) return;
-      setState(() { _connected = true; _status = 'تم الاتصال بالمرشد. نرسل إشارة متابعة كل ثانيتين.'; });
+      setState(() {
+        _connected = true;
+        _activePeripheral = device.peripheral;
+        _proximity.reset();
+        _proximityAlerted = false;
+        _status = 'تم الاتصال بالمرشد. نرسل إشارة متابعة كل ثانيتين.';
+      });
       _heartbeatTimer = Timer.periodic(const Duration(seconds: 2), (_) async {
         try { await _ble.sendHeartbeat(); }
-        catch (error) { _heartbeatTimer?.cancel(); if (mounted) setState(() { _connected = false; _status = 'انقطع الاتصال: $error'; }); }
+        catch (error) {
+          _heartbeatTimer?.cancel();
+          if (mounted) setState(() {
+            _connected = false;
+            _activePeripheral = null;
+            _proximity.reset();
+            _proximityAlerted = false;
+            _status = 'انقطع الاتصال: $error';
+          });
+          unawaited(_ble.disconnectGuide());
+        }
       });
     } catch (error) {
       if (mounted) setState(() => _status = 'تعذر الاتصال: $error');
