@@ -91,7 +91,6 @@ class _PilgrimScreenState extends State<PilgrimScreen> {
   bool _readingRssi = false;
   final GuardianProximityMonitor _proximity = GuardianProximityMonitor();
   bool _proximityAlerted = false;
-  Object? _activePeripheral;
 
   @override
   void initState() {
@@ -126,7 +125,6 @@ class _PilgrimScreenState extends State<PilgrimScreen> {
       if (!mounted) return;
       setState(() {
         _connected = true;
-        _activePeripheral = device.peripheral;
         _proximity.reset();
         _proximityAlerted = false;
         _status = 'تم الاتصال بالمرشد. نرسل إشارة متابعة كل ثانيتين.';
@@ -139,7 +137,6 @@ class _PilgrimScreenState extends State<PilgrimScreen> {
           _heartbeatTimer?.cancel();
           if (mounted) setState(() {
             _connected = false;
-            _activePeripheral = null;
             _rssiTimer?.cancel();
             _proximity.reset();
             _proximityAlerted = false;
