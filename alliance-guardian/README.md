@@ -93,3 +93,8 @@ flutter test
 ## Safety and privacy
 
 Guardian is an additional aid, not a replacement for guide supervision or headcounts. RSSI is affected by walls, crowds, body position, phone models and radio interference. Do not display a precise live distance. Do not claim reliable operation after force-stop, Bluetooth-off, battery exhaustion, or in all iOS background states.
+
+
+## Encrypted pairing prototype
+
+The guide generates a new random pairing bundle for each advertising session. The pilgrim must paste that bundle before connecting. Heartbeat frames use AES-256-GCM authentication/encryption and monotonically increasing sequence numbers; invalid or replayed frames are ignored. Share the bundle only with the intended pilgrim. This is manual out-of-band pairing (QR scanning and two-sided identity confirmation are not implemented), and the prototype has not yet been security-audited or field-tested. Do not rely on it as a standalone safety system.
