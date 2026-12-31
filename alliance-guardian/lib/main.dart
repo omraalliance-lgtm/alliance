@@ -2,6 +2,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'services/guardian_ble_service.dart';
 import 'services/guardian_crypto.dart';
 import 'services/guardian_proximity_monitor.dart';
@@ -76,6 +78,75 @@ class RoleCard extends StatelessWidget {
   );
 }
 
+
+class PairingQrScannerScreen extends StatefulWidget {
+  const PairingQrScannerScreen({super.key});
+
+  @override
+  State<PairingQrScannerScreen> createState() => _PairingQrScannerScreenState();
+}
+
+class _PairingQrScannerScreenState extends State<PairingQrScannerScreen> {
+  bool _handled = false;
+
+  void _onDetect(BarcodeCapture capture) {
+    if (_handled) return;
+    for (final barcode in capture.barcodes) {
+      final value = barcode.rawValue?.trim();
+      if (value == null || value.isEmpty) continue;
+      try {
+        // Validate the secret before returning it to the Pilgrim screen.
+        GuardianCryptoSession.fromPairingBundle(value);
+        _handled = true;
+        Navigator.of(context).pop(value);
+        return;
+      } on FormatException {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('رمز QR غير صالح لـ Alliance Guardian.')),
+          );
+        }
+      } catch (_) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('تعذر قراءة رمز الربط. حاول مرة أخرى.')),
+          );
+        }
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('مسح رمز ربط المرشد')),
+    body: Stack(
+      fit: StackFit.expand,
+      children: [
+        MobileScanner(
+          onDetect: _onDetect,
+          formats: const [BarcodeFormat.qrCode],
+        ),
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: Container(
+            margin: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.72),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Text(
+              'وجّه الكاميرا نحو رمز QR الظاهر في هاتف المرشد. لا تشارك الرمز مع أشخاص آخرين.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.white, height: 1.4),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 class PilgrimScreen extends StatefulWidget {
   const PilgrimScreen({super.key});
   @override
@@ -118,6 +189,24 @@ class _PilgrimScreenState extends State<PilgrimScreen> {
         if (i >= 0) { _devices[i] = device; } else { _devices.add(device); }
       });
     });
+  }
+
+
+  Future<void> _scanPairingQr() async {
+    if (_busy || _connected) return;
+    final bundle = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => const PairingQrScannerScreen()),
+    );
+    if (!mounted || bundle == null) return;
+    try {
+      GuardianCryptoSession.fromPairingBundle(bundle);
+      setState(() {
+        _pairingCodeController.text = bundle;
+        _status = 'تم قبول رمز الربط من QR. ابحث الآن عن جهاز المرشد بالبلوتوث.';
+      });
+    } catch (_) {
+      setState(() => _status = 'رمز الربط غير صالح. اطلب من المرشد إنشاء رمز جديد.');
+    }
   }
 
   Future<void> _connect(GuardianBleDevice device) async {
@@ -216,6 +305,12 @@ class _PilgrimScreenState extends State<PilgrimScreen> {
             prefixIcon: Icon(Icons.key_rounded),
             border: OutlineInputBorder(),
           ),
+        ),
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+          onPressed: (_busy || _connected) ? null : _scanPairingQr,
+          icon: const Icon(Icons.qr_code_scanner_rounded),
+          label: const Text('مسح رمز QR من هاتف المرشد'),
         ),
         const SizedBox(height: 12),
         FilledButton.icon(onPressed: (_busy || _connected) ? null : _toggleScan,
@@ -330,9 +425,29 @@ class _GuideScreenState extends State<GuideScreen> {
                 const Text('رمز الربط السري — شاركه مع المعتمر فقط',
                   style: TextStyle(fontWeight: FontWeight.bold, color: navy)),
                 const SizedBox(height: 8),
+                Center(
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: QrImageView(
+                      data: _pairingBundle,
+                      version: QrVersions.auto,
+                      size: 220,
+                      errorCorrectionLevel: QrErrorCorrectLevel.H,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                const Text('امسح الرمز بكاميرا هاتف المعتمر',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: slate)),
+                const SizedBox(height: 8),
                 SelectableText(_pairingBundle,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 16, letterSpacing: 1.1, color: navy)),
+                  style: const TextStyle(fontSize: 14, letterSpacing: 1.0, color: navy)),
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
                   onPressed: () => Clipboard.setData(ClipboardData(text: _pairingBundle)),
@@ -369,7 +484,7 @@ class PrototypeNotice extends StatelessWidget {
       border: Border.all(color: const Color(0xFFEBD8A9))),
     child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Icon(Icons.info_outline, color: Color(0xFF8A641B)), const SizedBox(width: 9),
-      Expanded(child: Text('تُشفّر نبضات المتابعة الآن بـ AES-256-GCM وتُرفض الرسائل المعدّلة أو المعادة. هذا نموذج اختبار؛ مشاركة المفتاح يدوياً وليست QR آمنة بعد، والتنبيهات الخلفية لم تُعتمد. لا تعتمد عليه وحده للحماية.',
+      Expanded(child: Text('تُشفّر نبضات المتابعة الآن بـ AES-256-GCM وتُرفض الرسائل المعدّلة أو المعادة. هذا نموذج اختبار؛ الربط عبر QR متاح الآن في الواجهة، لكن التنبيهات الخلفية لم تُعتمد بعد. لا تعتمد عليه وحده للحماية.',
         style: TextStyle(color: Color(0xFF73551A), height: 1.4, fontSize: 13))),
     ]),
   );
