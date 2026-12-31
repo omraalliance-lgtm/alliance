@@ -72,6 +72,10 @@ Preserve `lib/main.dart`, `lib/services/guardian_ble_service.dart`, `lib/service
 - Android builds can be produced on Windows after Flutter and Android SDK setup.
 - iOS builds require macOS and Xcode. Cloud macOS build may create an artifact, but installation/testing still requires Apple signing and provisioning.
 
+## Android debug build on GitHub
+
+The repository includes `.github/workflows/alliance-guardian-android.yml`. It generates the Android runner in a clean CI workspace, configures BLE permissions and Android minimum SDK 24, then builds a debug APK and uploads it as the `alliance-guardian-android-debug` artifact for 14 days. Open the repository Actions tab, select **Alliance Guardian Android build**, run it manually, and download the artifact from the completed run. This build workflow has been added but must complete successfully before treating the APK as verified. It is a debug test build, not a Play Store release.
+
 ## Developer checks
 
 ```bash
