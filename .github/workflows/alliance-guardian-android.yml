@@ -42,6 +42,8 @@ jobs:
           permissions = [
               ("android.permission.BLUETOOTH", {"maxSdkVersion": "30"}),
               ("android.permission.BLUETOOTH_ADMIN", {"maxSdkVersion": "30"}),
+              # Android 6-11 require runtime fine-location permission for BLE scans.
+              ("android.permission.ACCESS_FINE_LOCATION", {"maxSdkVersion": "30"}),
               ("android.permission.BLUETOOTH_SCAN", {"usesPermissionFlags": "neverForLocation"}),
               ("android.permission.BLUETOOTH_CONNECT", {}),
               ("android.permission.BLUETOOTH_ADVERTISE", {}),
@@ -58,6 +60,16 @@ jobs:
               for key, value in attrs.items():
                   node.set(android + key, value)
               root.insert(0, node)
+
+          # BLE is a core requirement, but keep the feature declaration explicit.
+          feature_name = "android.hardware.bluetooth_le"
+          features = root.findall("uses-feature")
+          if not any(item.get(android + "name") == feature_name for item in features):
+              feature = ET.Element("uses-feature")
+              feature.set(android + "name", feature_name)
+              feature.set(android + "required", "true")
+              root.insert(0, feature)
+
           ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
           tree.write(manifest, encoding="utf-8", xml_declaration=True)
 
