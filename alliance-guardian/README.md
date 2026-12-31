@@ -103,3 +103,8 @@ The guide generates a new random 256-bit pairing key for each advertising sessio
 ## Local verification
 
 From this directory, run `flutter pub get`, `flutter analyze`, and `flutter test` before building for a phone.
+
+
+## BLE payload sizing
+
+Encrypted heartbeat frames are 38 bytes. On Android the app requests an ATT MTU of 64 bytes, then checks the platform's maximum write length before sending. If the negotiated/platform limit is too small, the connection is stopped with a clear error rather than attempting an unsupported write. This still requires verification on real Android and iPhone hardware.
