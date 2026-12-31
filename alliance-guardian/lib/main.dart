@@ -82,7 +82,8 @@ class _PilgrimScreenState extends State<PilgrimScreen> {
   StreamSubscription<GuardianBleDevice>? _subscription;
   final List<GuardianBleDevice> _devices = [];
   String _status = 'اضغط على البحث لاكتشاف أجهزة المرشد القريبة.';
-  bool _busy = false, _scanning = false;
+  bool _busy = false, _scanning = false, _connected = false;
+  Timer? _heartbeatTimer;
 
   @override
   void initState() {
@@ -94,6 +95,22 @@ class _PilgrimScreenState extends State<PilgrimScreen> {
         if (i >= 0) { _devices[i] = device; } else { _devices.add(device); }
       });
     });
+  }
+
+  Future<void> _connect(GuardianBleDevice device) async {
+    if (_busy || _connected) return;
+    setState(() => _busy = true);
+    try {
+      await _ble.connectToGuide(device.peripheral);
+      if (!mounted) return;
+      setState(() { _connected = true; _status = 'تم الاتصال بالمرشد. نرسل إشارة متابعة كل ثانيتين.'; });
+      _heartbeatTimer = Timer.periodic(const Duration(seconds: 2), (_) async {
+        try { await _ble.sendHeartbeat(); }
+        catch (error) { _heartbeatTimer?.cancel(); if (mounted) setState(() { _connected = false; _status = 'انقطع الاتصال: $error'; }); }
+      });
+    } catch (error) {
+      if (mounted) setState(() => _status = 'تعذر الاتصال: $error');
+    } finally { if (mounted) setState(() => _busy = false); }
   }
 
   Future<void> _toggleScan() async {
@@ -115,7 +132,7 @@ class _PilgrimScreenState extends State<PilgrimScreen> {
   }
 
   @override
-  void dispose() { _subscription?.cancel(); unawaited(_ble.dispose()); super.dispose(); }
+  void dispose() { _heartbeatTimer?.cancel(); _subscription?.cancel(); unawaited(_ble.dispose()); super.dispose(); }
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -129,7 +146,7 @@ class _PilgrimScreenState extends State<PilgrimScreen> {
         const SizedBox(height: 10),
         Text(_status, textAlign: TextAlign.center, style: const TextStyle(color: slate, height: 1.5)),
         const SizedBox(height: 20),
-        FilledButton.icon(onPressed: _busy ? null : _toggleScan,
+        FilledButton.icon(onPressed: (_busy || _connected) ? null : _toggleScan,
           icon: Icon(_scanning ? Icons.stop_circle_outlined : Icons.bluetooth_searching),
           label: Text(_scanning ? 'إيقاف البحث' : 'ابدأ البحث بالبلوتوث')),
         const SizedBox(height: 16),
@@ -140,7 +157,9 @@ class _PilgrimScreenState extends State<PilgrimScreen> {
           : ListView.builder(itemCount: _devices.length, itemBuilder: (context, i) => Card(
               child: ListTile(leading: const Icon(Icons.bluetooth, color: navy),
                 title: Text('جهاز Alliance Guardian ${i + 1}'),
-                subtitle: Text('قوة الإشارة: ${_devices[i].rssi} dBm — ليست مسافة بالمتر'))))),
+                subtitle: Text('قوة الإشارة: ${_devices[i].rssi} dBm — ليست مسافة بالمتر'),
+                trailing: TextButton(onPressed: (_busy || _connected) ? null : () => _connect(_devices[i]),
+                  child: const Text('اتصل')))))),
         const PrototypeNotice(),
       ],
     )),
@@ -156,6 +175,27 @@ class _GuideScreenState extends State<GuideScreen> {
   final GuardianBleService _ble = GuardianBleService();
   String _status = 'لم يبدأ الإعلان عبر البلوتوث.';
   bool _busy = false, _advertising = false;
+  StreamSubscription<DateTime>? _heartbeatSubscription;
+  Timer? _watchdogTimer;
+  bool _heartbeatSeen = false, _separationSuspected = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _heartbeatSubscription = _ble.heartbeats.listen((time) {
+      if (!mounted) return;
+      setState(() { _heartbeatSeen = true; _separationSuspected = false; _status = 'وصلت إشارة متابعة من المعتمر: ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}'; });
+    });
+    _watchdogTimer = Timer.periodic(const Duration(seconds: 2), (_) {
+      final last = _ble.lastHeartbeat;
+      if (!mounted || last == null) return;
+      final lost = DateTime.now().difference(last) > const Duration(seconds: 10);
+      if (lost != _separationSuspected) setState(() {
+        _separationSuspected = lost;
+        _status = lost ? 'تنبيه: لم تصل إشارة المتابعة منذ أكثر من 10 ثوانٍ.' : 'الاتصال يستقبل إشارات المتابعة.';
+      });
+    });
+  }
 
   Future<void> _toggleAdvertising() async {
     if (_busy) return;
@@ -176,7 +216,7 @@ class _GuideScreenState extends State<GuideScreen> {
   }
 
   @override
-  void dispose() { unawaited(_ble.dispose()); super.dispose(); }
+  void dispose() { _watchdogTimer?.cancel(); _heartbeatSubscription?.cancel(); unawaited(_ble.dispose()); super.dispose(); }
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -196,6 +236,10 @@ class _GuideScreenState extends State<GuideScreen> {
         const SizedBox(height: 16),
         const ListTile(leading: Icon(Icons.wifi_off, color: navy), title: Text('لا يحتاج إلى الإنترنت'),
           subtitle: Text('يتم الإعلان محلياً عبر Bluetooth Low Energy.')),
+        ListTile(leading: Icon(_separationSuspected ? Icons.warning_amber_rounded : Icons.monitor_heart_outlined,
+          color: _separationSuspected ? Colors.deepOrange : navy),
+          title: Text(_separationSuspected ? 'إشارة المتابعة مفقودة' : (_heartbeatSeen ? 'إشارة المتابعة تعمل' : 'بانتظار أول إشارة')),
+          subtitle: const Text('يُشتبه بفقد الاتصال بعد 10 ثوانٍ دون رسالة.')),
         const ListTile(leading: Icon(Icons.radar, color: navy), title: Text('نطاق التنبيه المستهدف'),
           subtitle: Text('حوالي 30 متراً — تقديري وغير مضمون')),
         const Spacer(), const PrototypeNotice(),
