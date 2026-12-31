@@ -19,7 +19,8 @@ The package supports Central and Peripheral roles, scanning, connecting, GATT di
 - Guide UI visually marks the heartbeat as missing after 10 seconds without a message.
 - Pilgrim applies a rolling median filter to RSSI samples and uses separate weak/recovery thresholds (hysteresis). A sustained weak signal is marked as separation-suspected.
 - Unit tests cover sustained weak signal, recovery after repeated strong samples, and one isolated weak-signal spike.
-- This is a basic transport test only: the marker is not authenticated or encrypted, and there is no sound/vibration notification yet.
+- Foreground system alert sound and haptic feedback are triggered once when either role first suspects separation. These are not background notifications and must be verified on physical devices.
+- This is a basic transport test only: the marker is not authenticated or encrypted.
 - RSSI is shown as dBm. It is not converted to distance.
 
 Development UUIDs (replace before production):
@@ -65,7 +66,8 @@ The public service UUID is only a discovery hint, not identity or a secret. The 
 - [ ] Verify service advertising, discovery, connection and heartbeat on Android ↔ Android, iPhone ↔ iPhone, Android ↔ iPhone.
 - [ ] Add authenticated pairing, encryption and replay rejection.
 - [ ] Add heartbeat loss/reconnect handling and calibrate RSSI thresholds.
-- [ ] Add local notification, sound and vibration behavior.
+- [ ] Add background-capable local notifications where platform rules permit.
+- [ ] Verify foreground sound and haptic behavior on physical devices.
 - [ ] Test locked screen, background, battery saver and Bluetooth toggled off/on.
 - [ ] Measure false-positive and missed-alert rates in crowds and indoors.
 - [ ] Only then label a session as protected or enable separation alerts.
