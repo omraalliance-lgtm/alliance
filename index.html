@@ -2078,7 +2078,26 @@
     @media(prefers-reduced-motion:reduce){.offline-kaaba-cube{animation:none}.offline-hub-card{transition:none}}
 
         .assistant-detail{margin-top:8px;padding:14px 15px;border:1px solid rgba(103,129,152,.25);border-radius:16px;background:linear-gradient(145deg,rgba(156,231,176,.12),rgba(204,214,222,.18));line-height:1.9}.assistant-detail-heading{font-weight:800;color:var(--navy,#002C51);margin-bottom:8px;font-size:1.02em}.assistant-detail p{margin:8px 0}.assistant-detail-note{margin-top:12px;padding:10px 12px;border-inline-start:3px solid #678198;border-radius:8px;background:rgba(103,129,152,.10);font-size:.9em;color:var(--text-muted,#526575)}
-</style>
+
+    /* Alliance Travel: lightweight preparation center */
+    .upgrade-center{max-width:1120px;margin:22px auto;padding:0 14px 24px;width:100%}
+    .upgrade-card{background:var(--bg-surface);border:1px solid var(--border-hairline);border-radius:var(--radius-lg);padding:18px;box-shadow:var(--shadow-card)}
+    .upgrade-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+    .upgrade-head h2{margin:0;font-size:1.2rem;color:var(--text-primary)}
+    .upgrade-sub{margin:4px 0 0;color:var(--text-secondary);font-size:.92rem}
+    .upgrade-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .upgrade-list{display:grid;gap:9px;margin-top:12px}
+    .upgrade-check{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:var(--bg-subtle);border-radius:10px;cursor:pointer}
+    .upgrade-check input{width:19px;height:19px;accent-color:var(--accent-gold-strong);flex:0 0 auto;margin-top:3px}
+    .upgrade-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .upgrade-btn{border:1px solid var(--border-strong);border-radius:10px;padding:9px 13px;font-weight:700;background:var(--bg-subtle)}
+    .upgrade-progress{height:8px;border-radius:99px;background:var(--bg-subtle);overflow:hidden;margin-top:12px}
+    .upgrade-progress span{display:block;height:100%;width:0;background:var(--accent-gold-strong);transition:width .25s ease}
+    .upgrade-note{font-size:.82rem;color:var(--text-muted);margin:10px 0 0}
+    .upgrade-large{font-size:1.12em!important}
+    @media(max-width:680px){.upgrade-grid{grid-template-columns:1fr}.upgrade-card{padding:14px}}
+
+  </style>
 </head>
 <body>
   <header class="topbar">
@@ -2206,6 +2225,47 @@
     <span class="offline-dot" aria-hidden="true"></span>
     <span id="offline-toast-text">وضع عدم الاتصال · التطبيق واللعبة يعملان بدون إنترنت</span>
   </div>
+
+
+  <section class="upgrade-center" id="alliance-upgrade-center" aria-labelledby="upgrade-title">
+    <div class="upgrade-card">
+      <div class="upgrade-head">
+        <div><h2 id="upgrade-title">مركز الاستعداد للعمرة</h2><p class="upgrade-sub">أدوات عملية إضافية تساعدك قبل السفر، مع حفظ تقدمك على هذا الجهاز.</p></div>
+        <span class="offline-muted">Alliance Travel</span>
+      </div>
+      <div class="upgrade-grid">
+        <section>
+          <h3>قائمة ما قبل السفر</h3>
+          <p class="upgrade-sub">علّم على كل عنصر بعد التأكد منه.</p>
+          <div class="upgrade-list" id="upgrade-checklist">
+            <label class="upgrade-check"><input type="checkbox" data-trip-check="passport"> جواز السفر والوثائق المطلوبة</label>
+            <label class="upgrade-check"><input type="checkbox" data-trip-check="booking"> تذكرة السفر والحجز</label>
+            <label class="upgrade-check"><input type="checkbox" data-trip-check="meds"> الأدوية الشخصية الضرورية</label>
+            <label class="upgrade-check"><input type="checkbox" data-trip-check="clothes"> الملابس ومستلزمات النظافة</label>
+            <label class="upgrade-check"><input type="checkbox" data-trip-check="contacts"> أرقام الوكالة والمرافق</label>
+            <label class="upgrade-check"><input type="checkbox" data-trip-check="learning"> مراجعة خطوات العمرة ومحظورات الإحرام</label>
+          </div>
+          <div class="upgrade-progress" role="progressbar" aria-label="تقدم قائمة الاستعداد" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="upgrade-progress"><span id="upgrade-progress-bar"></span></div>
+          <p class="upgrade-note" id="upgrade-progress-text" aria-live="polite">0 من 6 عناصر مكتملة</p>
+          <div class="upgrade-actions"><button type="button" class="upgrade-btn" id="upgrade-reset">إعادة ضبط القائمة</button></div>
+        </section>
+        <section>
+          <h3>سهولة الاستخدام والمساعدة</h3>
+          <p class="upgrade-sub">خيارات سريعة لراحة أكبر أثناء التصفح.</p>
+          <div class="upgrade-actions">
+            <button type="button" class="upgrade-btn" id="upgrade-font">تكبير النصوص</button>
+            <button type="button" class="upgrade-btn" id="upgrade-contrast">تباين أوضح</button>
+            <button type="button" class="upgrade-btn" id="upgrade-copy-link">نسخ رابط الموقع</button>
+          </div>
+          <p class="upgrade-note" id="upgrade-feedback" role="status" aria-live="polite">القائمة تُحفظ تلقائياً على هذا الجهاز. لا تُدخل معلومات حساسة أو أرقام وثائقك هنا.</p>
+          <div class="upgrade-list">
+            <div class="upgrade-check"><span aria-hidden="true">ℹ️</span><span>تأكد من متطلبات السفر والتطعيمات من الجهات الرسمية قبل الرحلة؛ قد تتغير حسب الوجهة والتاريخ.</span></div>
+            <div class="upgrade-check"><span aria-hidden="true">🤝</span><span>هذه القائمة تذكير تنظيمي وليست بديلاً عن تعليمات الوكالة أو التوجيه الطبي والشرعي المختص.</span></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
 
   <footer>
     <div class="footer-inner">
@@ -6471,6 +6531,74 @@
           closeModal();
         }
       });
+
+
+      /* Progressive enhancements: persisted travel checklist and accessibility controls */
+      (function initAllianceUpgradeCenter() {
+        var key = 'alliance_travel_preparation_v1';
+        var checks = Array.prototype.slice.call(document.querySelectorAll('[data-trip-check]'));
+        var feedback = document.getElementById('upgrade-feedback');
+        var progress = document.getElementById('upgrade-progress');
+        var progressBar = document.getElementById('upgrade-progress-bar');
+        var progressText = document.getElementById('upgrade-progress-text');
+        function readSaved() {
+          try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; }
+          catch (e) { return {}; }
+        }
+        function updateProgress() {
+          var count = checks.filter(function (el) { return el.checked; }).length;
+          if (progress) progress.setAttribute('aria-valuenow', String(count));
+          if (progressBar) progressBar.style.width = (count / Math.max(checks.length, 1) * 100) + '%';
+          if (progressText) progressText.textContent = count + ' من ' + checks.length + ' عناصر مكتملة';
+        }
+        var saved = readSaved();
+        checks.forEach(function (el) {
+          el.checked = saved[el.getAttribute('data-trip-check')] === true;
+          el.addEventListener('change', function () {
+            var current = readSaved();
+            current[el.getAttribute('data-trip-check')] = el.checked;
+            try { localStorage.setItem(key, JSON.stringify(current)); } catch (e) {
+              if (feedback) feedback.textContent = 'تعذر الحفظ على هذا الجهاز؛ يمكنك متابعة القائمة يدوياً.';
+            }
+            updateProgress();
+          });
+        });
+        updateProgress();
+        document.getElementById('upgrade-reset').addEventListener('click', function () {
+          checks.forEach(function (el) { el.checked = false; });
+          try { localStorage.removeItem(key); } catch (e) {}
+          updateProgress();
+          if (feedback) feedback.textContent = 'تمت إعادة ضبط قائمة الاستعداد.';
+        });
+        document.getElementById('upgrade-font').addEventListener('click', function () {
+          document.body.classList.toggle('upgrade-large');
+          var active = document.body.classList.contains('upgrade-large');
+          if (feedback) feedback.textContent = active ? 'تم تكبير النصوص.' : 'تمت إعادة حجم النصوص إلى الوضع العادي.';
+        });
+        document.getElementById('upgrade-contrast').addEventListener('click', function () {
+          document.documentElement.classList.toggle('upgrade-high-contrast');
+          var active = document.documentElement.classList.contains('upgrade-high-contrast');
+          var styleId = 'upgrade-contrast-style';
+          var style = document.getElementById(styleId);
+          if (active && !style) {
+            style = document.createElement('style');
+            style.id = styleId;
+            style.textContent = 'html.upgrade-high-contrast{--border-hairline:#456176;--text-secondary:var(--text-primary)} html.upgrade-high-contrast .upgrade-check{border:1px solid var(--border-strong)}';
+            document.head.appendChild(style);
+          } else if (!active && style) { style.remove(); }
+          if (feedback) feedback.textContent = active ? 'تم تفعيل التباين الأوضح.' : 'تم إيقاف التباين الأوضح.';
+        });
+        document.getElementById('upgrade-copy-link').addEventListener('click', function () {
+          var url = window.location.href;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(function () {
+              if (feedback) feedback.textContent = 'تم نسخ رابط الموقع.';
+            }).catch(function () {
+              if (feedback) feedback.textContent = 'انسخ الرابط من شريط العنوان في المتصفح.';
+            });
+          } else if (feedback) { feedback.textContent = 'انسخ الرابط من شريط العنوان في المتصفح.'; }
+        });
+      })();
 
       render();
     })();
