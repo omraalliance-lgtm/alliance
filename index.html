@@ -2174,6 +2174,31 @@
     @media(max-width:600px){.assistant-form{gap:6px;padding:9px}.assistant-form input{font-size:.86rem;padding-inline:10px}.assistant-form button{width:42px;flex-basis:42px;height:42px}}
     @media(prefers-reduced-motion:reduce){.assistant-orb,.assistant-orb i,.assistant-launcher .assistant-spark{animation:none!important}.assistant-form button{transition:none}}
 
+
+    /* Responsive animated emoji buddy for the assistant launcher */
+    .assistant-launcher{position:relative;isolation:isolate;overflow:visible;gap:11px;padding:10px 17px 10px 12px;background:linear-gradient(115deg,#B0EEC2 0%,#9CE7B0 55%,#D8F7E1 100%);animation:assistantLauncherBob 3.6s ease-in-out infinite;will-change:transform}
+    .assistant-launcher:before{content:"";position:absolute;inset:-5px;border:1px solid rgba(156,231,176,.55);border-radius:999px;z-index:-1;animation:assistantLauncherHalo 2.8s ease-out infinite}
+    .assistant-buddy{position:relative;width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;filter:drop-shadow(0 4px 5px rgba(0,35,55,.2))}
+    .assistant-buddy-face{position:relative;width:34px;height:32px;border-radius:45% 45% 43% 43%;background:radial-gradient(circle at 32% 22%,#fff 0 7%,#E7FFF0 12%,#A8EBC0 42%,#4D9B7B 78%,#16496F 100%);border:1px solid rgba(255,255,255,.9);box-shadow:inset -4px -5px 7px rgba(0,44,81,.24),inset 2px 3px 5px rgba(255,255,255,.8),0 3px 8px rgba(0,44,81,.18);animation:assistantBuddyMove 2.9s ease-in-out infinite;transform-origin:50% 75%}
+    .assistant-buddy-face:before,.assistant-buddy-face:after{content:"";position:absolute;top:12px;width:4px;height:6px;border-radius:50%;background:#123A50;box-shadow:0 0 0 1px rgba(255,255,255,.35);animation:assistantBuddyBlink 4.2s infinite}
+    .assistant-buddy-face:before{left:9px}.assistant-buddy-face:after{right:9px}
+    .assistant-buddy-face i{position:absolute;left:50%;bottom:6px;width:10px;height:5px;border-bottom:2px solid #16496F;border-radius:0 0 12px 12px;transform:translateX(-50%);transition:all .2s ease}
+    .assistant-buddy-face b{position:absolute;left:3px;top:17px;width:5px;height:4px;border-radius:50%;background:rgba(255,130,140,.55)}
+    .assistant-buddy-face em{position:absolute;right:3px;top:17px;width:5px;height:4px;border-radius:50%;background:rgba(255,130,140,.55)}
+    .assistant-buddy-glint{position:absolute;right:0;top:1px;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff,0 0 15px #9CE7B0;animation:assistantBuddyTwinkle 2s ease-in-out infinite}
+    .assistant-launcher:hover{transform:translateY(-4px) scale(1.025);box-shadow:0 17px 38px rgba(0,25,48,.28),0 0 0 6px rgba(156,231,176,.14)}
+    .assistant-launcher:hover .assistant-buddy-face{animation:assistantBuddyHello .55s ease-in-out 2}
+    .assistant-launcher:hover .assistant-buddy-face i{width:13px;height:7px;border-bottom-width:2.5px}
+    .assistant-launcher:active .assistant-buddy-face{transform:scale(.88) rotate(-8deg)}
+    .assistant-launcher:focus-visible{outline:3px solid #678198;outline-offset:4px}
+    @keyframes assistantLauncherBob{0%,100%{translate:0 0}50%{translate:0 -3px}}
+    @keyframes assistantLauncherHalo{0%{transform:scale(.96);opacity:.75}75%,100%{transform:scale(1.13);opacity:0}}
+    @keyframes assistantBuddyMove{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-4px) rotate(5deg)}}
+    @keyframes assistantBuddyHello{0%,100%{transform:rotate(0) scale(1)}35%{transform:rotate(-13deg) scale(1.1)}70%{transform:rotate(12deg) scale(1.08)}}
+    @keyframes assistantBuddyBlink{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.12)}}
+    @keyframes assistantBuddyTwinkle{0%,100%{opacity:.35;transform:scale(.7)}50%{opacity:1;transform:scale(1.25)}}
+    @media(max-width:600px){.assistant-launcher{gap:8px;padding:9px 13px 9px 10px}.assistant-buddy{width:36px;height:36px;flex-basis:36px}}
+    @media(prefers-reduced-motion:reduce){.assistant-launcher,.assistant-launcher:before,.assistant-buddy-face,.assistant-buddy-glint,.assistant-buddy-face:before,.assistant-buddy-face:after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -2289,7 +2314,7 @@
 
   <main id="app-main" tabindex="-1"></main>
   <button type="button" class="assistant-launcher" id="assistant-launcher" aria-expanded="false" aria-controls="assistant-panel">
-    <span class="assistant-spark" aria-hidden="true"></span><span id="assistant-launch-label">اسأل مساعدي</span>
+    <span class="assistant-buddy" aria-hidden="true"><span class="assistant-buddy-face"><i></i><b></b><em></em></span><span class="assistant-buddy-glint"></span></span><span id="assistant-launch-label">اسأل مساعدي</span>
   </button>
   <div class="assistant-backdrop" id="assistant-backdrop" aria-hidden="true"></div>
   <section class="assistant-panel" id="assistant-panel" role="dialog" aria-modal="false" aria-labelledby="assistant-title">
