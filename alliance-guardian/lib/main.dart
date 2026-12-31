@@ -257,7 +257,7 @@ class PrototypeNotice extends StatelessWidget {
       border: Border.all(color: const Color(0xFFEBD8A9))),
     child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Icon(Icons.info_outline, color: Color(0xFF8A641B)), const SizedBox(width: 9),
-      Expanded(child: Text('هذه مرحلة اختبار اكتشاف وإعلان BLE في الواجهة الأمامية فقط. الاقتران الآمن، قياس الابتعاد والتنبيهات لم تكتمل بعد.',
+      Expanded(child: Text('هذه مرحلة اختبار اتصال BLE وإشارات المتابعة في الواجهة الأمامية. لا يوجد توثيق هوية أو تشفير أو تنبيه صوتي بعد؛ لا تعتمد عليها للحماية.',
         style: TextStyle(color: Color(0xFF73551A), height: 1.4, fontSize: 13))),
     ]),
   );
