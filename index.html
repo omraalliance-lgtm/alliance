@@ -2031,7 +2031,7 @@
     .assistant-msg p{margin:0 0 7px}.assistant-msg p:last-child{margin-bottom:0}.assistant-msg ul{margin:6px 0;padding-inline-start:20px}
     .assistant-source{display:block;margin-top:8px;padding-top:7px;border-top:1px solid var(--border-hairline);font-size:.74rem;color:var(--text-muted)}
     .assistant-quick{display:flex;gap:7px;overflow:auto;padding:0 13px 10px;scrollbar-width:thin}.assistant-quick button{flex:0 0 auto;padding:7px 10px;border-radius:999px;border:1px solid var(--border-strong);background:var(--bg-surface);font-size:.77rem;color:var(--text-secondary)}
-    .assistant-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border-hairline);background:var(--bg-surface)}
+    .assistant-voice-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 12px 0;background:var(--bg-surface)}.assistant-voice-tools button{border:1px solid var(--border-strong);border-radius:10px;padding:7px 10px;font-size:.78rem;font-weight:700;color:var(--text-primary);background:var(--bg-subtle)}.assistant-voice-tools button.is-listening{background:#FCE8E6;border-color:#D66;color:#8B2118;animation:voice-pulse 1s infinite}.assistant-voice-tools span{font-size:.7rem;color:var(--text-muted);flex:1;min-width:140px}@keyframes voice-pulse{50%{box-shadow:0 0 0 5px rgba(214,102,102,.16)}}@media(prefers-reduced-motion:reduce){.assistant-voice-tools button.is-listening{animation:none}}\n    .assistant-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border-hairline);background:var(--bg-surface)}
     .assistant-form input{min-width:0;flex:1;border:1px solid var(--border-strong);border-radius:13px;padding:11px 12px;background:var(--bg-canvas);color:var(--text-primary);font-size:.9rem;outline:none}
     .assistant-form button{width:44px;flex:0 0 44px;border-radius:13px;background:var(--accent-emerald);color:var(--accent-emerald-text);font-weight:900}
     .assistant-form button:disabled{opacity:.45;cursor:not-allowed}
@@ -2217,7 +2217,7 @@
     <div class="assistant-notice" id="assistant-notice">إجابات تعليمية محلية دون إنترنت. إذا لم تتوفر معلومة موثقة، سأخبرك بذلك ولن أخمّن حكماً شرعياً.</div>
     <div class="assistant-messages" id="assistant-messages" aria-live="polite"></div>
     <div class="assistant-quick" id="assistant-quick"><button type="button" data-question="هل يجوز أن أرتاح أثناء السعي؟">الراحة أثناء السعي</button><button type="button" data-question="كيف أبدأ الطواف؟">كيف أبدأ الطواف؟</button><button type="button" data-question="ما دعاء الطواف؟">أدعية الطواف</button></div>
-    <form class="assistant-form" id="assistant-form"><input id="assistant-input" type="text" autocomplete="off" maxlength="500" placeholder="اكتب سؤالك عن العمرة…" aria-label="اكتب سؤالك"><button id="assistant-send" type="submit" aria-label="إرسال">➤</button></form>
+    <div class="assistant-voice-tools"><button type="button" id="assistant-mic" aria-label="اسأل بالصوت">🎙️ اسأل بالصوت</button><button type="button" id="assistant-read" aria-label="استمع إلى آخر إجابة">🔊 استمع للإجابة</button><span id="assistant-voice-status" role="status" aria-live="polite">يمكنك الكتابة أو استعمال الصوت إذا كان متاحاً في متصفحك.</span></div><form class="assistant-form" id="assistant-form"><input id="assistant-input" type="text" autocomplete="off" maxlength="500" placeholder="اكتب سؤالك عن العمرة…" aria-label="اكتب سؤالك"><button id="assistant-send" type="submit" aria-label="إرسال">➤</button></form>
   </section>
 
 
@@ -6201,6 +6201,29 @@
           assistantAppend('<p>'+escapeHtml(assistantText('unknown'))+'</p>','bot'); assistantHistory.push({q:q,answer:assistantText('unknown')});
         }
       }
+      var assistantRecognition = null;
+      var assistantLastSpoken = '';
+      function assistantVoiceStatus(message){var el=document.getElementById('assistant-voice-status');if(el)el.textContent=message;}
+      function assistantStartListening(){
+        var SpeechRec=window.SpeechRecognition||window.webkitSpeechRecognition;
+        if(!SpeechRec){assistantVoiceStatus('الإملاء الصوتي غير مدعوم في هذا المتصفح. على الآيفون استعمل زر الميكروفون في لوحة المفاتيح، أو حدّث Safari.');return;}
+        try{
+          if(assistantRecognition){assistantRecognition.stop();assistantRecognition=null;}
+          assistantRecognition=new SpeechRec();assistantRecognition.lang=state.lang==='fr'?'fr-FR':state.lang==='en'?'en-US':'ar-SA';assistantRecognition.interimResults=false;assistantRecognition.maxAlternatives=1;
+          var mic=document.getElementById('assistant-mic');
+          assistantRecognition.onstart=function(){if(mic)mic.classList.add('is-listening');assistantVoiceStatus('أسمعك الآن… تكلّم بوضوح.');};
+          assistantRecognition.onresult=function(event){var transcript=event.results&&event.results[0]&&event.results[0][0]?event.results[0][0].transcript:'';if(transcript){var input=document.getElementById('assistant-input');input.value=transcript;assistantVoiceStatus('تم التقاط سؤالك. جارٍ إرساله…');document.getElementById('assistant-form').requestSubmit();}};
+          assistantRecognition.onerror=function(event){assistantVoiceStatus(event.error==='not-allowed'?'اسمح للمتصفح باستعمال الميكروفون من إعدادات الموقع.':'تعذر التقاط الصوت. جرّب مرة أخرى أو اكتب سؤالك.');};
+          assistantRecognition.onend=function(){if(mic)mic.classList.remove('is-listening');assistantRecognition=null;};
+          assistantRecognition.start();
+        }catch(e){assistantVoiceStatus('تعذر تشغيل الميكروفون. تحقق من إذن الميكروفون واتصال HTTPS.');}
+      }
+      function assistantSpeakLast(){
+        if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){assistantVoiceStatus('القراءة الصوتية غير مدعومة في هذا المتصفح.');return;}
+        var last=assistantHistory[assistantHistory.length-1];
+        if(!last||!last.answer){assistantVoiceStatus('اطرح سؤالاً أولاً حتى أقرأ لك الإجابة.');return;}
+        try{window.speechSynthesis.cancel();var utterance=new SpeechSynthesisUtterance(last.answer.replace(/<[^>]*>/g,' '));utterance.lang=state.lang==='fr'?'fr-FR':state.lang==='en'?'en-US':'ar-SA';utterance.rate=.88;utterance.pitch=1;utterance.onstart=function(){assistantVoiceStatus('أقرأ لك آخر إجابة الآن…');};utterance.onend=function(){assistantVoiceStatus('انتهت القراءة. يمكنك الاستماع مرة أخرى.');};utterance.onerror=function(){assistantVoiceStatus('تعذرت قراءة الإجابة. تحقق من الأصوات المثبتة على الجهاز.');};window.speechSynthesis.speak(utterance);}catch(e){assistantVoiceStatus('تعذرت قراءة الإجابة على هذا الجهاز.');}
+      }
       function assistantOpen() {
         var panel=document.getElementById('assistant-panel'), launch=document.getElementById('assistant-launcher'), shade=document.getElementById('assistant-backdrop');
         panel.classList.add('is-open'); if(shade)shade.classList.add('is-visible'); launch.setAttribute('aria-expanded','true');
@@ -6215,6 +6238,8 @@
         var qs=document.querySelectorAll('#assistant-quick button');for(var i=0;i<qs.length;i++){qs[i].textContent=x.quick[i];qs[i].setAttribute('data-question',x.quick[i]);}
       }
       document.getElementById('assistant-launcher').addEventListener('click',assistantOpen);
+      document.getElementById('assistant-mic').addEventListener('click',assistantStartListening);
+      document.getElementById('assistant-read').addEventListener('click',assistantSpeakLast);
       document.getElementById('assistant-close').addEventListener('click',assistantClose);
       document.getElementById('assistant-backdrop').addEventListener('click',assistantClose);
       document.getElementById('assistant-form').addEventListener('submit',function(e){e.preventDefault();var input=document.getElementById('assistant-input'),q=input.value.trim();if(!q)return;assistantAppend(escapeHtml(q),'user');input.value='';assistantAnswer(q);});
