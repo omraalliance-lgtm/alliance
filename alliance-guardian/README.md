@@ -11,15 +11,16 @@ A separate Flutter mobile companion for Alliance Travel. One app, two roles: **P
 - [x] Pilgrim can connect to a discovered Guide and resolve the heartbeat characteristic.
 - [x] Pilgrim sends a foreground heartbeat every 2 seconds.
 - [x] Guide receives heartbeat writes and marks the stream as missing after 10 seconds without a message.
-- [x] Raw RSSI is displayed as dBm; it is not converted to metres.
+- [x] RSSI median filter and sustained weak-signal state machine added to the Pilgrim screen.
+- [x] Unit tests added for weak-signal duration, recovery hysteresis and isolated RSSI spikes.
 - [ ] Cryptographically authenticated pairing and mutual consent.
 - [ ] Encrypted session messages, replay protection and rotating identifiers.
 - [ ] Sound/vibration/local notification alerts and reconnect workflow.
-- [ ] RSSI smoothing and field-calibrated proximity state machine.
-- [ ] Android/iOS project scaffolding, platform permission configuration, build and physical-device tests.
+- [ ] Real device calibration of RSSI thresholds; current defaults are development values, not a validated 30 m boundary.
+- [ ] Android/iOS runner projects, platform permission configuration, build and physical-device tests.
 - [ ] Background execution and real-device test matrix.
 
-**Honest status:** foreground connect + heartbeat code is now in the source, but it has not been built or run on physical phones in this workspace. It is an engineering test, not a finished safety feature. The heartbeat is a simple marker byte, not authentication or encryption. The UI warns users not to rely on it for protection.
+**Honest status:** the foreground BLE code and pure-Dart proximity logic are in the repository, but they have not been built or run on physical phones in this workspace. This is an engineering test, not a finished safety feature. The heartbeat is a simple marker byte, not authentication or encryption. The RSSI estimator only signals weak radio conditions; it cannot determine an exact distance.
 
 ## Product decisions
 
@@ -31,23 +32,25 @@ A separate Flutter mobile companion for Alliance Travel. One app, two roles: **P
 
 ## BLE implementation
 
-The first foreground transport uses `bluetooth_low_energy` 6.2.1:
+The foreground transport uses `bluetooth_low_energy` 6.2.1:
 - Pilgrim: Central scans, connects, discovers GATT, then writes a heartbeat every two seconds.
 - Guide: Peripheral publishes the service and receives heartbeat writes.
-- The Guide screen marks the heartbeat as missing after 10 seconds without a message, but currently this is a visual status only.
+- Guide UI marks heartbeat as missing after 10 seconds without a message.
+- Pilgrim applies a rolling median to RSSI samples, enters weak-signal state below a development threshold, and suspects separation only after sustained weak readings. Recovery requires repeated stronger readings.
+- These signal thresholds are adjustable development defaults. They are not equivalent to metres and are not field-calibrated.
 - Advertisement contains no group code, name, phone number or secret.
 - Current service UUID is a development placeholder. Reserve an Alliance-owned UUID before production.
 
 ## Platform setup still required
 
-The repository currently contains the Dart source and package configuration, but does not yet contain generated Android/iOS runner projects. On a computer with Flutter installed, run from `alliance-guardian`:
+The repository currently contains Dart source and package configuration, but does not yet contain generated Android/iOS runner projects. On a computer with Flutter installed, run from `alliance-guardian`:
 
 ```bash
 flutter create . --platforms android,ios
 flutter pub get
 ```
 
-Preserve `lib/main.dart`, `lib/services/guardian_ble_service.dart`, and `pubspec.yaml` when generating platform folders.
+Preserve `lib/main.dart`, `lib/services/guardian_ble_service.dart`, `lib/services/guardian_proximity_monitor.dart`, `test/guardian_proximity_monitor_test.dart`, and `pubspec.yaml` when generating platform folders.
 
 ### Android
 - Android minimum SDK 24 or higher.
