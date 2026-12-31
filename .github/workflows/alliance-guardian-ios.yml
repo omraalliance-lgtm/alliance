@@ -1,0 +1,40 @@
+name: Alliance Guardian iOS validation
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'alliance-guardian/**'
+      - '.github/workflows/alliance-guardian-ios.yml'
+
+jobs:
+  ios-build:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: alliance-guardian
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate iOS runner
+        run: flutter create . --platforms=ios --org com.alliancetravel
+
+      - name: Add iOS permission descriptions
+        run: |
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'تُستخدم الكاميرا لمسح رمز QR الخاص بربط المعتمر بالمرشد.'" ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSBluetoothAlwaysUsageDescription string 'يُستخدم Bluetooth للاتصال المحلي بين المعتمر والمرشد دون إنترنت.'" ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSBluetoothPeripheralUsageDescription string 'يُستخدم Bluetooth للإعلان والاتصال المحلي بين أجهزة Alliance Guardian.'" ios/Runner/Info.plist
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Build iOS without code signing
+        run: flutter build ios --release --no-codesign
