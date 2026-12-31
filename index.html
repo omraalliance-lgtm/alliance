@@ -2104,6 +2104,12 @@
       justify-items:center; gap:12px; background:#fff; opacity:1; visibility:visible;
       overflow:hidden; animation:allianceSplashOut .9s cubic-bezier(.72,0,.25,1) 5.15s forwards;
     }
+    #alliance-splash .splash-word {
+      color:#14233F; font:700 clamp(42px,9vw,76px)/1 Arial,Helvetica,sans-serif;
+      letter-spacing:8px; text-transform:lowercase; opacity:.22;
+      filter:blur(18px); transform:scale(.97);
+      animation:splashLogoFocus 5.35s cubic-bezier(.2,.75,.25,1) .05s both;
+    }
     #alliance-splash .splash-logo {
       width:min(72vw,430px); height:auto; max-height:72vh; overflow:visible;
       filter:blur(18px) drop-shadow(0 10px 22px rgba(20,35,63,.07)); opacity:.28;
@@ -2139,28 +2145,8 @@
   </style>
 </head>
 <body>
-  <div id="alliance-splash" aria-label="Alliance Travel" role="presentation">
-    <svg class="splash-logo" viewBox="0 0 600 660" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <defs>
-        <linearGradient id="splashMint" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#B8E9C8"/><stop offset="1" stop-color="#78B995"/>
-        </linearGradient>
-        <filter id="splashGlow" x="-60%" y="-60%" width="220%" height="220%">
-          <feGaussianBlur stdDeviation="7" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-        </filter>
-      </defs>
-      <!-- Airplane is traced first, then its mint silhouette fills in. -->
-      <path class="logo-plane-trace" d="M292 32 L390 104 L478 64 Q493 57 499 65 Q505 74 490 86 L405 142 L396 267 L376 282 L365 165 L278 211 L272 260 L253 274 L243 224 L216 202 L231 187 L273 205 L348 151 L252 66 Z"/>
-      <path class="logo-plane-fill" d="M292 32 L390 104 L478 64 Q493 57 499 65 Q505 74 490 86 L405 142 L396 267 L376 282 L365 165 L278 211 L272 260 L253 274 L243 224 L216 202 L231 187 L273 205 L348 151 L252 66 Z"/>
-      <!-- The curved flight path is written on screen. -->
-      <path class="logo-flightpath" d="M278 260 C205 300 151 355 145 416 C139 482 195 531 247 570"/>
-      <!-- Alliance monogram draws as one continuous graphic. -->
-      <path class="logo-a-trace" d="M179 650 L302 315 L383 315 L527 650 L454 650 L407 538 L262 538 L220 650 Z"/>
-      <path class="logo-a-fill" d="M179 650 L302 315 L383 315 L527 650 L454 650 L407 538 L262 538 L220 650 Z"/>
-      <path class="logo-a-cutout-trace" d="M285 477 L344 363 L390 477 Z"/>
-      <path class="logo-a-cutout" d="M285 477 L344 363 L390 477 Z"/>
-      
-    </svg>
+  <div id="alliance-splash" aria-label="Alliance" role="presentation">
+    <div class="splash-word">alliance</div>
   </div>
   <header class="topbar">
     <div class="topbar-inner">
