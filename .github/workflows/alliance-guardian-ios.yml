@@ -1,5 +1,4 @@
 name: Alliance Guardian iOS validation
-
 on:
   workflow_dispatch:
   push:
@@ -7,7 +6,6 @@ on:
     paths:
       - 'alliance-guardian/**'
       - '.github/workflows/alliance-guardian-ios.yml'
-
 jobs:
   ios-build:
     runs-on: macos-latest
@@ -15,36 +13,20 @@ jobs:
       run:
         working-directory: alliance-guardian
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
-
       - name: Generate iOS runner
         run: flutter create . --platforms=ios --org com.alliancetravel
-
-      - name: Add iOS permission descriptions
+      - name: Add location permission description
         run: |
-          set_plist_value() {
-            local key="$1"
-            local value="$2"
-            if /usr/libexec/PlistBuddy -c "Print :$key" ios/Runner/Info.plist >/dev/null 2>&1; then
-              /usr/libexec/PlistBuddy -c "Set :$key $value" ios/Runner/Info.plist
-            else
-              /usr/libexec/PlistBuddy -c "Add :$key string $value" ios/Runner/Info.plist
-            fi
-          }
-          set_plist_value CFBundleDisplayName "Alliance Guardian"
-          set_plist_value NSCameraUsageDescription "تُستخدم الكاميرا لمسح رمز QR الخاص بربط المعتمر بالمرشد."
-          set_plist_value NSBluetoothAlwaysUsageDescription "يُستخدم Bluetooth للاتصال المحلي بين المعتمر والمرشد دون إنترنت."
-          set_plist_value NSBluetoothPeripheralUsageDescription "يُستخدم Bluetooth للإعلان والاتصال المحلي بين أجهزة Alliance Guardian."
-
+          /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string Alliance Guardian" ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string Alliance Guardian يستعمل موقعك لمشاركة مكانك مع المرشد عند تفعيل الجلسة." ios/Runner/Info.plist
       - name: Resolve dependencies
         run: flutter pub get
-
+      - name: Analyze
+        run: flutter analyze
       - name: Build iOS without code signing
         run: flutter build ios --release --no-codesign
