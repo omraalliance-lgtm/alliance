@@ -11,6 +11,8 @@ dependencies:
     sdk: flutter
   bluetooth_low_energy: ^6.2.1
   cryptography: ^2.9.0
+  qr_flutter: ^4.1.0
+  mobile_scanner: ^7.5.1
 
 dev_dependencies:
   flutter_test:
