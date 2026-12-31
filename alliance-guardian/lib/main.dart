@@ -4,7 +4,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-const navy=Color(0xFF002C51), slate=Color(0xFF678198), mint=Color(0xFF9CE7B0);
+const navy=Color(0xFF002C51), slate=Color(0xFF678198);
 void main()=>runApp(const AllianceGuardianApp());
 
 class AllianceGuardianApp extends StatelessWidget {
@@ -41,7 +41,7 @@ class GuardianHome extends StatefulWidget{
  @override State<GuardianHome> createState()=>_GuardianHomeState();
 }
 class _GuardianHomeState extends State<GuardianHome>{
- Position? _position;String _status='لم يتم تحديد الموقع بعد';String _code='';bool _busy=false;StreamSubscription<Position>? _stream;
+ Position? _position;String _status='لم يتم تحديد الموقع بعد';String _code='';bool _busy=false;
  bool get _guide=>widget.role=='guide';
  @override void initState(){super.initState();_loadSaved();}
  Future<void> _loadSaved()async{final p=await SharedPreferences.getInstance();final lat=p.getDouble('lastLat'),lon=p.getDouble('lastLon');if(lat!=null&&lon!=null&&mounted)setState(()=>_status='آخر موقع محفوظ: ${lat.toStringAsFixed(5)}, ${lon.toStringAsFixed(5)}');}
@@ -50,12 +50,12 @@ class _GuardianHomeState extends State<GuardianHome>{
   var permission=await Geolocator.checkPermission();if(permission==LocationPermission.denied)permission=await Geolocator.requestPermission();
   if(permission==LocationPermission.denied||permission==LocationPermission.deniedForever){setState(()=>_status='صلاحية الموقع غير متاحة.');return false;}return true;
  }
- Future<void> _locate()async{if(_busy)return;setState(()=>_busy=true);try{if(!await _permission())return;final p=await Geolocator.getCurrentPosition(locationSettings:const LocationSettings(accuracy:LocationAccuracy.high,timeLimit:Duration(seconds:20)));final prefs=await SharedPreferences.getInstance();await prefs.setDouble('lastLat',p.latitude);await prefs.setDouble('lastLon',p.longitude);await prefs.setDouble('lastAccuracy',p.accuracy);await prefs.setInt('lastTime',p.timestamp.millisecondsSinceEpoch);if(mounted)setState(()=>_position=p,_status='تم تسجيل موقعك على هذا الهاتف.');}catch(e){if(mounted)setState(()=>_status='تعذر تحديد الموقع: تحقق من GPS والصلاحيات.');}finally{if(mounted)setState(()=>_busy=false);}}
+ Future<void> _locate()async{if(_busy)return;setState(()=>_busy=true);try{if(!await _permission())return;final p=await Geolocator.getCurrentPosition(locationSettings:const LocationSettings(accuracy:LocationAccuracy.high,timeLimit:Duration(seconds:20)));final prefs=await SharedPreferences.getInstance();await prefs.setDouble('lastLat',p.latitude);await prefs.setDouble('lastLon',p.longitude);await prefs.setDouble('lastAccuracy',p.accuracy);await prefs.setInt('lastTime',p.timestamp.millisecondsSinceEpoch);if(mounted)setState((){_position=p;_status='تم تسجيل موقعك على هذا الهاتف.';});}catch(_){if(mounted)setState(()=>_status='تعذر تحديد الموقع: تحقق من GPS والصلاحيات.');}finally{if(mounted)setState(()=>_busy=false);}}
  void _newCode(){final now=DateTime.now().microsecondsSinceEpoch.toRadixString(36).toUpperCase();setState(()=>_code='AT-${now.substring(now.length-6)}');}
  Future<String?> _message()async{Position? p=_position;if(p==null){final prefs=await SharedPreferences.getInstance();final lat=prefs.getDouble('lastLat'),lon=prefs.getDouble('lastLon');if(lat!=null&&lon!=null){return 'طلب مساعدة من Alliance Guardian. آخر موقع مسجل: https://maps.google.com/?q=$lat,$lon';}if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('حدد موقعك أولاً.')));return null;}return 'طلب مساعدة من Alliance Guardian. موقعي: https://maps.google.com/?q=${p.latitude},${p.longitude}';}
  Future<void> _sos()async{final body=await _message();if(body==null)return;final uri=Uri(scheme:'sms',queryParameters:{'body':body});if(!await launchUrl(uri)&&mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('تعذر فتح تطبيق الرسائل.')));}
  Future<void> _share()async{final body=await _message();if(body==null)return;final uri=Uri.parse('https://wa.me/?text=${Uri.encodeComponent(body)}');await launchUrl(uri,mode:LaunchMode.externalApplication);}
- @override void dispose(){_stream?.cancel();super.dispose();}
+ @override void dispose(){super.dispose();}
  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Alliance Guardian'),foregroundColor:navy),body:ListView(padding:const EdgeInsets.all(18),children:[
   Card(elevation:0,child:Padding(padding:const EdgeInsets.all(16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
    Chip(avatar:Icon(_guide?Icons.support_agent:Icons.person,color:navy),label:Text(_guide?'وضع المرشد':'وضع المعتمر')),
