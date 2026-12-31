@@ -86,6 +86,13 @@ class GuardianBleService {
     _remoteHeartbeatCharacteristic = heartbeat;
   }
 
+  /// Reads radio signal strength for the active BLE connection (dBm).
+  Future<int> readConnectedRssi() async {
+    final peripheral = _connectedPeripheral;
+    if (peripheral == null) throw StateError('لا يوجد اتصال بالمرشد.');
+    return _central.readRSSI(peripheral);
+  }
+
   Future<void> sendHeartbeat() async {
     final peripheral = _connectedPeripheral;
     final characteristic = _remoteHeartbeatCharacteristic;
