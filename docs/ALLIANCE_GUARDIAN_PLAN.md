@@ -21,7 +21,7 @@ A static GitHub Pages/PWA website cannot reliably provide continuous BLE scannin
 BLE RSSI is only a rough proximity signal, not a dependable distance meter. Walls, crowds, phone placement, radio interference, and device models can cause false alerts. “30 m” is a calibrated threshold estimate, not a guaranteed radius. Use smoothing, hysteresis and sustained-loss timers. Show “weak signal” or “possible separation” rather than an exact distance.
 
 ## User flow
-1. Guide creates an offline group and displays a short-lived QR/pairing code.
+1. Guide creates an offline session and displays a short-lived one-time pairing code (QR can be added later if useful).
 2. Pilgrim enters/scans the code and discovers the local Guardian service.
 3. Both users confirm the pairing request.
 4. Devices exchange authenticated, rotating session identifiers and heartbeat data over BLE.
