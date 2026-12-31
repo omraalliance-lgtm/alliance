@@ -38,6 +38,7 @@ jobs:
               /usr/libexec/PlistBuddy -c "Add :$key string $value" ios/Runner/Info.plist
             fi
           }
+          set_plist_value CFBundleDisplayName "Alliance Guardian"
           set_plist_value NSCameraUsageDescription "تُستخدم الكاميرا لمسح رمز QR الخاص بربط المعتمر بالمرشد."
           set_plist_value NSBluetoothAlwaysUsageDescription "يُستخدم Bluetooth للاتصال المحلي بين المعتمر والمرشد دون إنترنت."
           set_plist_value NSBluetoothPeripheralUsageDescription "يُستخدم Bluetooth للإعلان والاتصال المحلي بين أجهزة Alliance Guardian."
