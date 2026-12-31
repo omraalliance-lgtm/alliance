@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -22,6 +23,7 @@ class GuardianCryptoSession {
   final SecretKey _key;
   int _sendSequence = 0;
   int _lastReceivedSequence = 0;
+  Future<void> _verificationTail = Future<void>.value();
 
   /// Generates a high-entropy one-time pairing bundle for manual/QR transfer.
   static Future<String> createPairingBundle() async {
@@ -61,7 +63,23 @@ class GuardianCryptoSession {
     ]);
   }
 
-  Future<bool> verifyHeartbeat(List<int> frame) async {
+  Future<bool> verifyHeartbeat(List<int> frame) {
+    // Serialize verification so concurrent BLE write callbacks cannot race
+    // the replay counter while AES-GCM decryption is awaiting completion.
+    final completer = Completer<bool>();
+    _verificationTail = _verificationTail.then((_) async {
+      var accepted = false;
+      try {
+        accepted = await _verifyHeartbeat(frame);
+      } catch (_) {
+        accepted = false;
+      }
+      if (!completer.isCompleted) completer.complete(accepted);
+    });
+    return completer.future;
+  }
+
+  Future<bool> _verifyHeartbeat(List<int> frame) async {
     // version + sequence + 96-bit nonce + encrypted byte + 128-bit GCM tag
     if (frame.length != _headerLength + _nonceLength + 1 + _tagLength ||
         frame[0] != protocolVersion) {
