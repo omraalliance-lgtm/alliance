@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:bluetooth_low_energy/bluetooth_low_energy.dart';
 
 /// First foreground BLE transport for Alliance Guardian.
@@ -49,9 +50,14 @@ class GuardianBleService {
 
   /// Requests the platform Bluetooth permissions exposed by the plugin.
   Future<bool> requestPermissions() async {
-    final centralAllowed = await _central.authorize();
-    if (!centralAllowed) return false;
-    return _peripheral.authorize();
+    // The plugin exposes authorize() on Android. On iOS, CoreBluetooth
+    // presents its system authorization flow when the radio is first used.
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      final centralAllowed = await _central.authorize();
+      if (!centralAllowed) return false;
+      return _peripheral.authorize();
+    }
+    return true;
   }
 
   /// Starts foreground scanning for Alliance Guardian service advertisements.
