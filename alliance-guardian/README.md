@@ -16,8 +16,9 @@ A separate Flutter mobile companion for Alliance Travel. One app, two roles: **P
 - [x] Foreground alert feedback added on both roles using system alert sound and haptic feedback when separation is first suspected.
 - [x] Pilgrim RSSI monitoring is scoped to the currently connected Guide, so unrelated nearby Guardian devices cannot trigger its separation state.
 - [x] GitHub Actions workflow added to run Flutter dependency resolution, static analysis and unit tests on Guardian changes.
-- [ ] Cryptographically authenticated pairing and mutual consent.
-- [ ] Encrypted session messages, replay protection and rotating identifiers.
+- [x] Per-session random pairing key transferred locally by QR code (Guide displays; Pilgrim scans and validates).
+- [x] Encrypted session messages with AES-256-GCM authentication and replay protection.
+- [ ] Two-sided identity confirmation and production security review.
 - [ ] System notifications that can appear when the app is backgrounded, plus reconnect workflow.
 - [ ] Verify sound/haptic behavior on physical Android and iPhone devices.
 - [ ] Real device calibration of RSSI thresholds; current defaults are development values, not a validated 30 m boundary.
@@ -97,7 +98,7 @@ Guardian is an additional aid, not a replacement for guide supervision or headco
 
 ## Encrypted pairing prototype
 
-The guide generates a new random 256-bit pairing key for each advertising session. The pilgrim must paste that bundle before connecting. Heartbeat frames use AES-256-GCM authentication/encryption and monotonically increasing sequence numbers; invalid or replayed frames are ignored. Share the bundle only with the intended pilgrim. This is manual out-of-band pairing (QR scanning and two-sided identity confirmation are not implemented), and the prototype has not yet been security-audited or field-tested. Do not rely on it as a standalone safety system.
+The guide generates a new random 256-bit pairing key for each advertising session and displays it as a QR code. The pilgrim scans the QR code with the in-app camera; the app validates the 32-byte bundle before enabling BLE pairing. Manual copy/paste remains available as a fallback. The key is transferred directly by the QR image and is not included in BLE advertisements. Heartbeat frames use AES-256-GCM authentication/encryption and monotonically increasing sequence numbers; invalid or replayed frames are ignored. Show the QR only to the intended pilgrim: anyone who photographs or copies it can join that session. The prototype has not yet been security-audited or field-tested, and does not yet provide a separate two-sided identity confirmation. Do not rely on it as a standalone safety system.
 
 
 ## Local verification
