@@ -212,13 +212,15 @@ class _GuideScreenState extends State<GuideScreen> {
       final last = _ble.lastHeartbeat;
       if (!mounted || last == null) return;
       final lost = DateTime.now().difference(last) > const Duration(seconds: 10);
-      if (lost != _separationSuspected) setState(() {
-        _separationSuspected = lost;
-        _status = lost ? 'تنبيه: لم تصل إشارة المتابعة منذ أكثر من 10 ثوانٍ.' : 'الاتصال يستقبل إشارات المتابعة.';
-      });
-      if (lost) {
-        SystemSound.play(SystemSoundType.alert);
-        HapticFeedback.heavyImpact();
+      if (lost != _separationSuspected) {
+        setState(() {
+          _separationSuspected = lost;
+          _status = lost ? 'تنبيه: لم تصل إشارة المتابعة منذ أكثر من 10 ثوانٍ.' : 'الاتصال يستقبل إشارات المتابعة.';
+        });
+        if (lost) {
+          SystemSound.play(SystemSoundType.alert);
+          HapticFeedback.heavyImpact();
+        }
       }
     });
   }
