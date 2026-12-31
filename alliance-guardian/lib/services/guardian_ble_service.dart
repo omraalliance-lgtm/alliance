@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 import 'guardian_crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:bluetooth_low_energy/bluetooth_low_energy.dart';
@@ -47,7 +46,7 @@ class GuardianBleService {
 
   bool _advertising = false, _scanning = false, _disposed = false;
   Peripheral? _connectedPeripheral;
-  GATTCharacteristic? _remoteHeartbeatCharacteristic, _heartbeatCharacteristic;
+  GATTCharacteristic? _remoteHeartbeatCharacteristic;
   DateTime? _lastHeartbeat;
   GuardianCryptoSession? _cryptoSession;
 
@@ -145,7 +144,6 @@ class GuardianBleService {
     );
     final service = GATTService(uuid: serviceUuid, isPrimary: true,
       includedServices: const [], characteristics: [characteristic]);
-    _heartbeatCharacteristic = characteristic;
     await _peripheral.addService(service);
     await _peripheral.startAdvertising(Advertisement(serviceUUIDs: [serviceUuid]));
     _advertising = true;
@@ -156,7 +154,6 @@ class GuardianBleService {
     await _peripheral.stopAdvertising();
     await _peripheral.removeAllServices();
     _advertising = false;
-    _heartbeatCharacteristic = null;
   }
 
   Future<void> dispose() async {
