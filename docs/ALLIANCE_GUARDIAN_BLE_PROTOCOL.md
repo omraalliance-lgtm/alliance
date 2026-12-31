@@ -1,83 +1,74 @@
 # Alliance Guardian — BLE protocol draft
 
-Status: engineering specification for the MVP. This is not yet implemented or field-tested.
+Status: the first foreground discovery/advertising path is present in Flutter source, but has not been built or field-tested. This document specifies the next engineering steps, not completed functionality.
 
 ## Selected Flutter transport
 
 Package: `bluetooth_low_energy: ^6.2.1`
 
-Reason: the plugin documents both Central and Peripheral APIs on Android and iOS. Guardian needs both advertising and scanning; a central-only plugin would not cover the Guide/Pilgrim flow by itself.
+The package provides Central (scan/connect) and Peripheral (GATT service/advertising) APIs on Android and iOS. See https://pub.dev/packages/bluetooth_low_energy and https://pub.dev/documentation/bluetooth_low_energy/latest/.
 
-Package documentation: https://pub.dev/packages/bluetooth_low_energy
+## Current foreground proof-of-concept
 
-Platform constraints:
-- Android minimum SDK 24 for this package.
-- iOS requires `NSBluetoothAlwaysUsageDescription`.
-- BLE must be tested on physical devices, not emulators.
-- iOS background execution is best-effort and controlled by iOS. The product must not promise uninterrupted background alerts.
+- Pilgrim screen starts Central discovery filtered by the Guardian service UUID.
+- Guide screen registers a GATT service with a heartbeat characteristic and advertises the service UUID.
+- Advertisement contains only the public service UUID; it does not contain a name, phone number, group code or secret.
+- Pilgrim displays raw RSSI in dBm. No conversion to metres is made.
+- The UI explicitly says pairing, separation detection and alerts are not yet complete.
 
-## BLE service identity
-
-Reserve a project-owned 128-bit UUID before production release. The UUID below is a development placeholder and must be replaced with a UUID generated for Alliance Travel before publishing:
-
+Development UUIDs (replace with an Alliance-owned UUID before release):
 - Service: `7b8e0001-6a2f-4f3c-9d51-414c4c49414e`
-- Session status characteristic (read + notify): `7b8e0002-6a2f-4f3c-9d51-414c4c49414e`
-- Heartbeat characteristic (write + notify): `7b8e0003-6a2f-4f3c-9d51-414c4c49414e`
+- Heartbeat characteristic: `7b8e0003-6a2f-4f3c-9d51-414c4c49414e`
 
-Do not place the pairing code, user name, phone number, or long-lived identifier in BLE advertisement data. Apple platforms restrict what can be advertised; the service UUID is the discovery hint, not an identity or secret.
+## Next: authenticated pairing and GATT exchange
 
-## Pairing handshake
+1. Guide creates a cryptographically random session secret and short-lived pairing code.
+2. Pilgrim enters/scans the code. The QR/code payload contains a nonce and expiry, not personal information.
+3. Pilgrim discovers the Guardian service and connects as a GATT Central.
+4. Both users see role/session details and explicitly confirm.
+5. Derive a session key using a vetted cryptographic KDF; do not invent custom cryptography.
+6. Exchange authenticated, sequence-numbered heartbeat messages. Reject stale and replayed messages.
+7. Rotate over-the-air session identifiers periodically. End-session invalidates the key and clears local state.
 
-1. Guide creates a cryptographically random session secret and a short-lived, human-readable pairing code.
-2. Pilgrim enters the code or scans the guide's QR. QR/code payload contains a session nonce and expiry, not personal information.
-3. Devices discover the Guardian service and exchange a challenge/response over GATT.
-4. Both sides show the group/role and require explicit confirmation.
-5. Derive a session key from the pairing secret using a standard, reviewed cryptographic KDF. Do not invent custom cryptography.
-6. Use authenticated, sequence-numbered heartbeat messages. Reject stale or replayed messages.
-7. Rotate the over-the-air session identifier periodically. End-session invalidates the key and clears local state.
+The public service UUID is only a discovery hint, not an identity or secret. Pairing code is a bootstrap, not cryptographic authentication by itself.
 
-The code is a pairing bootstrap, not a substitute for cryptographic authentication. Production implementation must use a vetted crypto library and threat-model review.
-
-## Heartbeat and proximity state
+## Proximity state machine
 
 Suggested starting values for field calibration only:
 - Heartbeat interval: 2 seconds while foregrounded.
-- RSSI sampling: use available advertisement/connection RSSI samples; do not infer metres from a single sample.
-- Smooth samples with a rolling median or exponential moving average.
-- Enter "weak signal" only after multiple consecutive weak samples.
-- Enter "separation suspected" only after a sustained timeout (initial test value: 10 seconds).
-- Return to "nearby" only after a stronger recovery threshold is sustained (hysteresis).
-- Mark "disconnected" when the GATT link or heartbeat is absent beyond the reconnect grace period.
+- Smooth RSSI with rolling median or exponential moving average.
+- Enter weak-signal state only after several consecutive weak samples.
+- Enter separation-suspected state only after sustained loss (initial test value: 10 seconds).
+- Return to nearby only after a stronger recovery threshold is sustained (hysteresis).
+- Disconnected when GATT link or authenticated heartbeat remains absent beyond a reconnect grace period.
 
-The 30 m preference is a field-tuned alert profile, not a physical distance measurement. Tune thresholds separately for device families and test crowded indoor/outdoor settings.
+The 30 m preference is a field-tuned alert profile, not a physical distance measurement. Tune by device family and test crowded indoor/outdoor settings.
 
-## User-visible states
+## Platform constraints
 
-- Nearby — heartbeat and signal are stable.
-- Weak signal — signal is fluctuating; ask the group to stay close.
-- Separation suspected — sustained weak/lost signal; alert both roles locally.
-- Reconnecting — retrying discovery/connection.
-- Disconnected — no valid heartbeat after the timeout.
-- Bluetooth unavailable — radio disabled, permission denied, or unsupported.
+- Android minimum SDK 24 for the selected plugin; configure manifest and runtime permissions.
+- iOS requires `NSBluetoothAlwaysUsageDescription`.
+- Foreground BLE only in the current implementation. Background BLE behavior is not implemented.
+- iOS background execution is system-controlled; continuous scanning/advertising and instant alerts cannot be guaranteed.
+- BLE requires physical devices for testing.
 
-Never label "weak signal" as a confirmed separation. Provide a manual "I'm safe / I found the group" acknowledgement and a clear stop-session action.
+## Verification before enabling protection status
 
-## Privacy and safety requirements
+- [ ] Build with Flutter and resolve analyzer/compiler issues.
+- [ ] Confirm BLE permission flow on supported Android versions and iOS.
+- [ ] Verify iPhone and Android service advertisement/discovery.
+- [ ] Connect and complete authenticated pairing on both sides.
+- [ ] Validate replay rejection and session expiry.
+- [ ] Test heartbeat, RSSI smoothing, hysteresis and reconnect.
+- [ ] Measure false-positive and missed-alert rates in crowds and indoors.
+- [ ] Test locked screen, background, battery saver and Bluetooth toggled off/on.
+- [ ] Confirm local notification, sound and vibration behavior.
+- [ ] Only then label a session as protected or enable separation alerts.
 
-- No GPS, internet account, contact list, phone number, or user name required.
-- Do not silently track: explicit opt-in, visible active indicator, and stop control on both roles.
+## Privacy and safety
+
+- No GPS, internet account, contact list, phone number or user name required.
+- Explicit opt-in, visible active indicator and stop control on both roles.
 - Clear temporary pairing data when a session ends.
 - Avoid logging session secrets or stable device identifiers.
-- Alerts are supplementary; guides must continue headcounts and direct supervision.
-- Do not claim reliable operation after force-stop, Bluetooth-off, battery exhaustion, or in all iOS background states.
-
-## Verification before enabling the UI buttons
-
-- [ ] Confirm BLE state and permission flow on Android 12+ and older supported Android versions.
-- [ ] Confirm advertising and scanning behavior on iPhone models and iOS versions supported.
-- [ ] Pair Android↔Android, iPhone↔iPhone, and Android↔iPhone.
-- [ ] Validate authenticated pairing and replay rejection.
-- [ ] Measure false-positive and missed-alert rates in crowds and indoors.
-- [ ] Test locked screen, background, battery saver, Bluetooth toggled off/on, and app restart.
-- [ ] Confirm local notification, sound and vibration behavior.
-- [ ] Only then enable "Create group" and "Pair" in the app.
+- Guardian is supplementary; guides must continue headcounts and direct supervision.
