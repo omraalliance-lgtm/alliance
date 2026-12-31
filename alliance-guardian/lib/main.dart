@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'services/guardian_ble_service.dart';
+import 'services/guardian_proximity_monitor.dart';
 
 void main() => runApp(const AllianceGuardianApp());
 const navy = Color(0xFF002C51);
@@ -84,15 +85,25 @@ class _PilgrimScreenState extends State<PilgrimScreen> {
   String _status = 'اضغط على البحث لاكتشاف أجهزة المرشد القريبة.';
   bool _busy = false, _scanning = false, _connected = false;
   Timer? _heartbeatTimer;
+  Timer? _proximityTimer;
+  final GuardianProximityMonitor _proximity = GuardianProximityMonitor();
 
   @override
   void initState() {
     super.initState();
+    _proximityTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      final state = _proximity.evaluate();
+      if (!mounted) return;
+      if (state == GuardianProximityState.separationSuspected) {
+        setState(() => _status = 'تحذير: الإشارة ضعيفة باستمرار، يُحتمل أن المعتمر ابتعد.');
+      }
+    });
     _subscription = _ble.discoveries.listen((device) {
       if (!mounted) return;
       setState(() {
         final i = _devices.indexWhere((item) => item.peripheral == device.peripheral);
         if (i >= 0) { _devices[i] = device; } else { _devices.add(device); }
+        _proximity.addSample(device.rssi);
       });
     });
   }
@@ -124,7 +135,7 @@ class _PilgrimScreenState extends State<PilgrimScreen> {
         final allowed = await _ble.requestPermissions();
         if (!allowed) throw StateError('لم يتم منح صلاحية البلوتوث.');
         await _ble.startScanning();
-        if (mounted) setState(() { _scanning = true; _devices.clear(); _status = 'البحث جارٍ عن أجهزة Alliance Guardian...'; });
+        if (mounted) setState(() { _scanning = true; _devices.clear(); _proximity.reset(); _status = 'البحث جارٍ عن أجهزة Alliance Guardian...'; });
       }
     } catch (error) {
       if (mounted) setState(() => _status = 'تعذر تشغيل البلوتوث: $error');
@@ -132,7 +143,7 @@ class _PilgrimScreenState extends State<PilgrimScreen> {
   }
 
   @override
-  void dispose() { _heartbeatTimer?.cancel(); _subscription?.cancel(); unawaited(_ble.dispose()); super.dispose(); }
+  void dispose() { _proximityTimer?.cancel(); _heartbeatTimer?.cancel(); _subscription?.cancel(); unawaited(_ble.dispose()); super.dispose(); }
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -145,6 +156,9 @@ class _PilgrimScreenState extends State<PilgrimScreen> {
           style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: navy)),
         const SizedBox(height: 10),
         Text(_status, textAlign: TextAlign.center, style: const TextStyle(color: slate, height: 1.5)),
+        const SizedBox(height: 8),
+        Text('حالة الإشارة: ${_proximity.state == GuardianProximityState.nearby ? 'جيدة' : _proximity.state == GuardianProximityState.weakSignal ? 'ضعيفة' : 'اشتباه ابتعاد'}  •  RSSI: ${_proximity.filteredRssi?.toString() ?? '--'} dBm',
+          textAlign: TextAlign.center, style: const TextStyle(color: navy, fontWeight: FontWeight.w600)),
         const SizedBox(height: 20),
         FilledButton.icon(onPressed: (_busy || _connected) ? null : _toggleScan,
           icon: Icon(_scanning ? Icons.stop_circle_outlined : Icons.bluetooth_searching),
