@@ -87,6 +87,8 @@ class _PilgrimScreenState extends State<PilgrimScreen> {
   bool _busy = false, _scanning = false, _connected = false;
   Timer? _heartbeatTimer;
   Timer? _proximityTimer;
+  Timer? _rssiTimer;
+  bool _readingRssi = false;
   final GuardianProximityMonitor _proximity = GuardianProximityMonitor();
   bool _proximityAlerted = false;
   Object? _activePeripheral;
@@ -112,11 +114,6 @@ class _PilgrimScreenState extends State<PilgrimScreen> {
       setState(() {
         final i = _devices.indexWhere((item) => item.peripheral == device.peripheral);
         if (i >= 0) { _devices[i] = device; } else { _devices.add(device); }
-        // Only use RSSI from the Guide currently connected to; nearby unrelated
-        // Guardian devices must never influence this pilgrim's separation alert.
-        if (_connected && device.peripheral == _activePeripheral) {
-          _proximity.addSample(device.rssi);
-        }
       });
     });
   }
@@ -134,6 +131,8 @@ class _PilgrimScreenState extends State<PilgrimScreen> {
         _proximityAlerted = false;
         _status = 'تم الاتصال بالمرشد. نرسل إشارة متابعة كل ثانيتين.';
       });
+      unawaited(_sampleConnectedRssi());
+      _rssiTimer = Timer.periodic(const Duration(seconds: 2), (_) => _sampleConnectedRssi());
       _heartbeatTimer = Timer.periodic(const Duration(seconds: 2), (_) async {
         try { await _ble.sendHeartbeat(); }
         catch (error) {
@@ -141,6 +140,7 @@ class _PilgrimScreenState extends State<PilgrimScreen> {
           if (mounted) setState(() {
             _connected = false;
             _activePeripheral = null;
+            _rssiTimer?.cancel();
             _proximity.reset();
             _proximityAlerted = false;
             _status = 'انقطع الاتصال: $error';
@@ -151,6 +151,21 @@ class _PilgrimScreenState extends State<PilgrimScreen> {
     } catch (error) {
       if (mounted) setState(() => _status = 'تعذر الاتصال: $error');
     } finally { if (mounted) setState(() => _busy = false); }
+  }
+
+  Future<void> _sampleConnectedRssi() async {
+    if (!_connected || _readingRssi) return;
+    _readingRssi = true;
+    try {
+      final rssi = await _ble.readConnectedRssi();
+      if (!mounted || !_connected) return;
+      setState(() => _proximity.addSample(rssi));
+    } catch (_) {
+      // A transient RSSI read failure is not proof of separation. The heartbeat
+      // watchdog and connection state remain the authoritative link checks.
+    } finally {
+      _readingRssi = false;
+    }
   }
 
   Future<void> _toggleScan() async {
@@ -172,7 +187,7 @@ class _PilgrimScreenState extends State<PilgrimScreen> {
   }
 
   @override
-  void dispose() { _proximityTimer?.cancel(); _heartbeatTimer?.cancel(); _subscription?.cancel(); unawaited(_ble.dispose()); super.dispose(); }
+  void dispose() { _proximityTimer?.cancel(); _rssiTimer?.cancel(); _heartbeatTimer?.cancel(); _subscription?.cancel(); unawaited(_ble.dispose()); super.dispose(); }
 
   @override
   Widget build(BuildContext context) => Scaffold(
