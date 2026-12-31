@@ -6132,19 +6132,19 @@
           .replace(/\s+/g,' ').trim();
         // Common Algerian Darija variants -> shared search wording.
         var dialect=[
-          [/\\bواش هو\\b/g,'ما هو'],[/\\bوش هو\\b/g,'ما هو'],
-          [/\\bواش هي\\b/g,'ما هي'],[/\\bوش هي\\b/g,'ما هي'],
-          [/\\bواش ندير\\b/g,'ماذا افعل'],[/\\bوش ندير\\b/g,'ماذا افعل'],
-          [/\\bكيفاش\\b/g,'كيف'],[/\\bكيفاه\\b/g,'كيف'],
-          [/\\bوين\\b/g,'اين'],[/\\bعلاش\\b/g,'لماذا'],
-          [/\\bشحال\\b/g,'كم'],[/\\bنحب نعرف\\b/g,'اريد معرفة'],
-          [/\\bحاب نعرف\\b/g,'اريد معرفة'],[/\\bراني حاب\\b/g,'اريد'],
-          [/\\bنقدرش\\b/g,'لا استطيع'],[/\\bمانقدرش\\b/g,'لا استطيع'],
-          [/\\bنقدر\\b/g,'استطيع'],[/\\bواش من\\b/g,'اي'],
-          [/\\bماكانش\\b/g,'لا يوجد'],[/\\bما كاينش\\b/g,'لا يوجد'],
-          [/\\bكاين\\b/g,'يوجد'],[/\\bدرك\\b/g,'الان'],
-          [/\\bبزاف\\b/g,'كثير'],[/\\bبرك\\b/g,'فقط'],
-          [/\\bصح\\b/g,'صحيح'],[/\\bهذي\\b/g,'هذه'],[/\\bهذاك\\b/g,'ذلك']
+          [/واش هو|وش هو/g,'ما هو'],[/واش هي|وش هي/g,'ما هي'],
+          [/واش ندير|وش ندير|واش نعمل|وش نعمل/g,'ماذا افعل'],
+          [/كيفاش|كيفاه|كفاش|كفاه/g,'كيف'],
+          [/وين|فين|فوين/g,'اين'],[/علاش|علاه/g,'لماذا'],
+          [/شحال|قداه|قداش/g,'كم'],[/نحب نعرف|حاب نعرف|حبيت نعرف/g,'اريد معرفة'],
+          [/راني حاب|انا حاب|حاب/g,'اريد'],[/نقدرش|مانقدرش|ما نقدرش/g,'لا استطيع'],
+          [/نقدر|نستطيع/g,'استطيع'],[/واش من/g,'اي'],
+          [/ماكانش|ما كاينش|مكانش/g,'لا يوجد'],[/كاين|كاین/g,'يوجد'],
+          [/درك|ضرك|دروك/g,'الان'],[/بزاف/g,'كثير'],[/برك|غير/g,'فقط'],
+          [/صح|بالصح/g,'صحيح'],[/هذي|هادي/g,'هذه'],[/هذاك|هاداك/g,'ذلك'],
+          [/المعتمر|المعتمرين|الحاج/g,'المعتمر'],[/الفوكال|الفوكل|الصوتي/g,'الصوت'],
+          [/الطواف|نطوف|نلف/g,'الطواف'],[/السعي|نسعى/g,'السعي'],
+          [/العمرة|نعتمر/g,'العمرة'],[/الحرم|مكة/g,'الحرم']
         ];
         for(var i=0;i<dialect.length;i++) value=value.replace(dialect[i][0],dialect[i][1]);
         return value.replace(/\\s+/g,' ').trim();
@@ -6231,7 +6231,7 @@
         if(!SpeechRec){assistantVoiceStatus('الإملاء الصوتي غير مدعوم في هذا المتصفح. على الآيفون استعمل زر الميكروفون في لوحة المفاتيح، أو حدّث Safari.');return;}
         try{
           if(assistantRecognition){assistantRecognition.stop();assistantRecognition=null;}
-          assistantRecognition=new SpeechRec();assistantRecognition.lang=state.lang==='fr'?'fr-FR':state.lang==='en'?'en-US':'ar-SA';assistantRecognition.interimResults=false;assistantRecognition.maxAlternatives=1;
+          assistantRecognition=new SpeechRec();assistantRecognition.lang=state.lang==='fr'?'fr-FR':state.lang==='en'?'en-US':'ar-DZ';assistantRecognition.interimResults=false;assistantRecognition.maxAlternatives=3;assistantRecognition.continuous=false;
           var mic=document.getElementById('assistant-mic');
           assistantRecognition.onstart=function(){if(mic)mic.classList.add('is-listening');assistantVoiceStatus('أسمعك الآن… تكلّم بوضوح.');};
           assistantRecognition.onresult=function(event){var transcript=event.results&&event.results[0]&&event.results[0][0]?event.results[0][0].transcript:'';if(transcript){var input=document.getElementById('assistant-input');input.value=transcript;assistantVoiceStatus('تم التقاط سؤالك. جارٍ إرساله…');document.getElementById('assistant-form').requestSubmit();}};
