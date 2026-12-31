@@ -1,6 +1,6 @@
 # Alliance Guardian — BLE protocol draft
 
-Status: foreground discovery, connection and a simple heartbeat exchange are present in Dart source. A pure-Dart RSSI smoothing and sustained-weak-signal state machine has also been added with unit tests. This has not yet been built or tested on physical phones. It is not a production safety system.
+Status: foreground BLE discovery/connection, AES-256-GCM authenticated heartbeat frames, sequence-based replay rejection, and RSSI smoothing are implemented in source. Automated crypto/proximity tests are committed but have not yet been confirmed passing by CI or run on physical phones. This is not a production safety system.
 
 ## Selected transport
 
@@ -14,13 +14,16 @@ The package supports Central and Peripheral roles, scanning, connecting, GATT di
 
 - Pilgrim scans for the Guardian service UUID, connects to a discovered peripheral, discovers GATT, and resolves the heartbeat characteristic.
 - Guide publishes a writable heartbeat characteristic and advertises the public service UUID.
-- Pilgrim writes a one-byte heartbeat marker every two seconds.
-- Guide acknowledges writes and records the last heartbeat time.
+- Guide creates a fresh 256-bit cryptographically random AES key and a random 32-bit nonce prefix for each session. The pairing bundle is 36 bytes encoded as base64url (normally 48 characters), shown to the guide and copied/pasted to the intended pilgrim out-of-band. It is not sent over BLE.
+- Both roles configure the same one-session secret before the BLE session starts.
+- Pilgrim sends an AES-256-GCM authenticated heartbeat every two seconds. The frame contains a protocol version, monotonically increasing 64-bit sequence number, encrypted heartbeat marker and 128-bit authentication tag. The 96-bit nonce is derived from the per-session prefix and sequence number; the version, prefix and sequence are authenticated as additional data.
+- Guide decrypts and authenticates each frame. Wrong-key, malformed, modified and replayed/out-of-order frames do not refresh the watchdog.
+- Ending the guide session clears the in-memory session reference. A new advertising session generates a new random key and nonce prefix.
 - Guide UI visually marks the heartbeat as missing after 10 seconds without a message.
 - Pilgrim calls the BLE connection's `readRSSI` method every two seconds while connected, applies a rolling median to those readings, and uses separate weak/recovery thresholds (hysteresis). Unrelated nearby Guardian devices are ignored. A transient RSSI read error is not itself treated as separation. A sustained weak signal is marked as separation-suspected.
 - Unit tests cover sustained weak signal, recovery after repeated strong samples, and one isolated weak-signal spike.
 - Foreground system alert sound and haptic feedback are triggered once when either role first suspects separation. These are not background notifications and must be verified on physical devices.
-- This is a basic transport test only: the marker is not authenticated or encrypted. The pairing and encryption design below remains a planned milestone, not an implemented feature.
+- The heartbeat payload is now encrypted/authenticated, but pairing is manual copy/paste, not a QR handshake or an independently verified identity ceremony. Anyone who obtains the bundle can join as the holder of that secret. No key is stored persistently, but Dart memory zeroization is not guaranteed. This remains a prototype, not a security-audited product.
 - RSSI is shown as dBm. It is not converted to distance.
 
 Development UUIDs (replace before production):
@@ -38,16 +41,16 @@ Current development defaults:
 - Values are engineering starting points only. They require field calibration for phone models, body placement, crowds, buildings and outdoor use.
 - 30 m is a requested operating target, not a measurable RSSI distance guarantee.
 
-## Next: secure pairing and protocol
+## Security work still required
 
-1. Guide creates a cryptographically random, short-lived pairing secret.
-2. Pilgrim enters/scans a one-time pairing code; both users explicitly confirm the session.
-3. Derive a session key using a vetted cryptographic KDF. Do not invent custom cryptography.
-4. Replace the marker byte with authenticated, sequence-numbered heartbeat messages.
-5. Reject stale/replayed messages and rotate temporary over-the-air identifiers.
-6. End-session invalidates the key and clears temporary local data.
+1. Replace manual secret copy/paste with a QR-based pairing flow and explicit confirmation on both phones.
+2. Add a clear session identity/confirmation display so users can verify they paired with the intended nearby person.
+3. Consider per-direction keys if heartbeat/acknowledgement becomes bidirectional.
+4. Add platform-backed secure memory/storage handling where needed; current session key is memory-only but cannot be reliably zeroized by this Dart implementation.
+5. Review the protocol and implementation independently before any safety or production claim.
+6. Keep session secrets out of logs, crash reports and analytics. Rotate by creating a new pairing bundle for every session.
 
-The public service UUID is only a discovery hint, not identity or a secret. The current heartbeat marker must never be treated as proof of identity.
+The public service UUID is only a discovery hint, not identity or a secret. The authenticated heartbeat proves possession of the session bundle, not a real-world identity. Anyone who obtains the bundle can impersonate its holder.
 
 ## Platform constraints
 
@@ -65,7 +68,7 @@ The public service UUID is only a discovery hint, not identity or a secret. The 
 - [ ] Run the RSSI monitor unit tests locally.
 - [ ] Verify BLE permission flow on supported Android versions and iOS.
 - [ ] Verify service advertising, discovery, connection and heartbeat on Android ↔ Android, iPhone ↔ iPhone, Android ↔ iPhone.
-- [ ] Add authenticated pairing, encryption and replay rejection.
+- [x] Add AES-256-GCM authenticated heartbeat encryption and replay rejection (manual out-of-band pairing bundle; QR pairing remains pending).
 - [ ] Add heartbeat loss/reconnect handling and calibrate RSSI thresholds.
 - [ ] Add background-capable local notifications where platform rules permit.
 - [ ] Verify foreground sound and haptic behavior on physical devices.
