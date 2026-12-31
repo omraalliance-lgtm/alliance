@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 /// Signal-only proximity estimator. It never converts RSSI into metres.
 enum GuardianProximityState { nearby, weakSignal, separationSuspected }
 
