@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'services/guardian_ble_service.dart';
+import 'services/guardian_crypto.dart';
 import 'services/guardian_proximity_monitor.dart';
 
 void main() => runApp(const AllianceGuardianApp());
@@ -81,6 +82,7 @@ class PilgrimScreen extends StatefulWidget {
 }
 class _PilgrimScreenState extends State<PilgrimScreen> {
   final GuardianBleService _ble = GuardianBleService();
+  final TextEditingController _pairingCodeController = TextEditingController();
   StreamSubscription<GuardianBleDevice>? _subscription;
   final List<GuardianBleDevice> _devices = [];
   String _status = 'اضغط على البحث لاكتشاف أجهزة المرشد القريبة.';
@@ -121,6 +123,7 @@ class _PilgrimScreenState extends State<PilgrimScreen> {
     if (_busy || _connected) return;
     setState(() => _busy = true);
     try {
+      _ble.configureSession(_pairingCodeController.text);
       await _ble.connectToGuide(device.peripheral);
       if (!mounted) return;
       setState(() {
@@ -184,7 +187,7 @@ class _PilgrimScreenState extends State<PilgrimScreen> {
   }
 
   @override
-  void dispose() { _proximityTimer?.cancel(); _rssiTimer?.cancel(); _heartbeatTimer?.cancel(); _subscription?.cancel(); unawaited(_ble.dispose()); super.dispose(); }
+  void dispose() { _pairingCodeController.dispose(); _proximityTimer?.cancel(); _rssiTimer?.cancel(); _heartbeatTimer?.cancel(); _subscription?.cancel(); unawaited(_ble.dispose()); super.dispose(); }
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -200,7 +203,20 @@ class _PilgrimScreenState extends State<PilgrimScreen> {
         const SizedBox(height: 8),
         Text('حالة الإشارة: ${_proximity.state == GuardianProximityState.nearby ? 'جيدة' : _proximity.state == GuardianProximityState.weakSignal ? 'ضعيفة' : 'اشتباه ابتعاد'}  •  RSSI: ${_proximity.filteredRssi?.toString() ?? '--'} dBm',
           textAlign: TextAlign.center, style: const TextStyle(color: navy, fontWeight: FontWeight.w600)),
-        const SizedBox(height: 20),
+        const SizedBox(height: 18),
+        TextField(
+          controller: _pairingCodeController,
+          autocorrect: false,
+          enableSuggestions: false,
+          textCapitalization: TextCapitalization.none,
+          decoration: const InputDecoration(
+            labelText: 'رمز الربط من هاتف المرشد',
+            hintText: 'ألصق الرمز الطويل هنا',
+            prefixIcon: Icon(Icons.key_rounded),
+            border: OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: 12),
         FilledButton.icon(onPressed: (_busy || _connected) ? null : _toggleScan,
           icon: Icon(_scanning ? Icons.stop_circle_outlined : Icons.bluetooth_searching),
           label: Text(_scanning ? 'إيقاف البحث' : 'ابدأ البحث بالبلوتوث')),
@@ -233,6 +249,7 @@ class _GuideScreenState extends State<GuideScreen> {
   StreamSubscription<DateTime>? _heartbeatSubscription;
   Timer? _watchdogTimer;
   bool _heartbeatSeen = false, _separationSuspected = false;
+  String _pairingBundle = '';
 
   @override
   void initState() {
@@ -264,12 +281,15 @@ class _GuideScreenState extends State<GuideScreen> {
     try {
       if (_advertising) {
         await _ble.stopGuideAdvertisement();
-        if (mounted) setState(() { _advertising = false; _status = 'تم إيقاف الإعلان.'; });
+        _ble.clearSession();
+        if (mounted) setState(() { _advertising = false; _pairingBundle = ''; _status = 'تم إيقاف الإعلان وإنهاء الجلسة.'; });
       } else {
         final allowed = await _ble.requestPermissions();
         if (!allowed) throw StateError('لم يتم منح صلاحية البلوتوث.');
+        final bundle = await GuardianCryptoSession.createPairingBundle();
+        _ble.configureSession(bundle);
         await _ble.startGuideAdvertisement();
-        if (mounted) setState(() { _advertising = true; _status = 'الهاتف يعلن الآن عن خدمة Alliance Guardian للأجهزة القريبة.'; });
+        if (mounted) setState(() { _advertising = true; _pairingBundle = bundle; _status = 'الإعلان يعمل. شارك رمز الربط مع المعتمر المقصود فقط.'; });
       }
     } catch (error) {
       if (mounted) setState(() => _status = 'تعذر تشغيل البلوتوث: $error');
@@ -294,6 +314,36 @@ class _GuideScreenState extends State<GuideScreen> {
         FilledButton.icon(onPressed: _busy ? null : _toggleAdvertising,
           icon: Icon(_advertising ? Icons.stop_circle_outlined : Icons.bluetooth),
           label: Text(_advertising ? 'إيقاف ظهور الجهاز' : 'بدء الإعلان بالبلوتوث')),
+        if (_pairingBundle.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: const Color(0xFFDAE4EA)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text('رمز الربط السري — شاركه مع المعتمر فقط',
+                  style: TextStyle(fontWeight: FontWeight.bold, color: navy)),
+                const SizedBox(height: 8),
+                SelectableText(_pairingBundle,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 16, letterSpacing: 1.1, color: navy)),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: () => Clipboard.setData(ClipboardData(text: _pairingBundle)),
+                  icon: const Icon(Icons.copy_rounded),
+                  label: const Text('نسخ رمز الربط'),
+                ),
+                const Text('الرمز عشوائي بطول 256 بت + بادئة جلسة. لا ترسله في مجموعة عامة.',
+                  style: TextStyle(fontSize: 12, color: slate)),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: 16),
         const ListTile(leading: Icon(Icons.wifi_off, color: navy), title: Text('لا يحتاج إلى الإنترنت'),
           subtitle: Text('يتم الإعلان محلياً عبر Bluetooth Low Energy.')),
@@ -318,7 +368,7 @@ class PrototypeNotice extends StatelessWidget {
       border: Border.all(color: const Color(0xFFEBD8A9))),
     child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Icon(Icons.info_outline, color: Color(0xFF8A641B)), const SizedBox(width: 9),
-      Expanded(child: Text('هذه مرحلة اختبار اتصال BLE وإشارات المتابعة في الواجهة الأمامية. لا يوجد توثيق هوية أو تشفير أو تنبيه صوتي بعد؛ لا تعتمد عليها للحماية.',
+      Expanded(child: Text('تُشفّر نبضات المتابعة الآن بـ AES-256-GCM وتُرفض الرسائل المعدّلة أو المعادة. هذا نموذج اختبار؛ مشاركة المفتاح يدوياً وليست QR آمنة بعد، والتنبيهات الخلفية لم تُعتمد. لا تعتمد عليه وحده للحماية.',
         style: TextStyle(color: Color(0xFF73551A), height: 1.4, fontSize: 13))),
     ]),
   );
