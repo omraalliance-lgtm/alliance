@@ -1,68 +1,69 @@
 # Alliance Guardian — BLE protocol draft
 
-Status: the first foreground discovery/advertising path is present in Flutter source, but has not been built or field-tested. This document specifies the next engineering steps, not completed functionality.
+Status: foreground discovery, connection and a simple heartbeat exchange are now implemented in Dart source. This has not yet been built or tested on physical phones. It is not a production safety system.
 
-## Selected Flutter transport
+## Selected transport
 
 Package: `bluetooth_low_energy: ^6.2.1`
 
-The package provides Central (scan/connect) and Peripheral (GATT service/advertising) APIs on Android and iOS. See https://pub.dev/packages/bluetooth_low_energy and https://pub.dev/documentation/bluetooth_low_energy/latest/.
+The package supports Central and Peripheral roles, scanning, connecting, GATT discovery, characteristic writes, and peripheral GATT services. References:
+- https://pub.dev/packages/bluetooth_low_energy/versions/6.2.1
+- https://pub.dev/documentation/bluetooth_low_energy/latest/
 
-## Current foreground proof-of-concept
+## Current foreground implementation
 
-- Pilgrim screen starts Central discovery filtered by the Guardian service UUID.
-- Guide screen registers a GATT service with a heartbeat characteristic and advertises the service UUID.
-- Advertisement contains only the public service UUID; it does not contain a name, phone number, group code or secret.
-- Pilgrim displays raw RSSI in dBm. No conversion to metres is made.
-- The UI explicitly says pairing, separation detection and alerts are not yet complete.
+- Pilgrim scans for the Guardian service UUID, connects to a discovered peripheral, discovers GATT, and resolves the heartbeat characteristic.
+- Guide publishes a writable heartbeat characteristic and advertises the public service UUID.
+- Pilgrim writes a one-byte heartbeat marker every two seconds.
+- Guide acknowledges writes and records the last heartbeat time.
+- Guide UI visually marks the heartbeat as missing after 10 seconds without a message.
+- This is a basic transport test only: the marker is not authenticated or encrypted, and there is no sound/vibration notification yet.
+- Raw RSSI is shown only as dBm. It is not converted to distance.
 
-Development UUIDs (replace with an Alliance-owned UUID before release):
+Development UUIDs (replace before production):
 - Service: `7b8e0001-6a2f-4f3c-9d51-414c4c49414e`
 - Heartbeat characteristic: `7b8e0003-6a2f-4f3c-9d51-414c4c49414e`
 
-## Next: authenticated pairing and GATT exchange
+## Next: secure pairing and protocol
 
-1. Guide creates a cryptographically random session secret and short-lived pairing code.
-2. Pilgrim enters/scans the code. The QR/code payload contains a nonce and expiry, not personal information.
-3. Pilgrim discovers the Guardian service and connects as a GATT Central.
-4. Both users see role/session details and explicitly confirm.
-5. Derive a session key using a vetted cryptographic KDF; do not invent custom cryptography.
-6. Exchange authenticated, sequence-numbered heartbeat messages. Reject stale and replayed messages.
-7. Rotate over-the-air session identifiers periodically. End-session invalidates the key and clears local state.
+1. Guide creates a cryptographically random, short-lived pairing secret.
+2. Pilgrim enters/scans a one-time pairing code; both users explicitly confirm the session.
+3. Derive a session key using a vetted cryptographic KDF. Do not invent custom cryptography.
+4. Replace the marker byte with authenticated, sequence-numbered heartbeat messages.
+5. Reject stale/replayed messages and rotate temporary over-the-air identifiers.
+6. End-session invalidates the key and clears temporary local data.
 
-The public service UUID is only a discovery hint, not an identity or secret. Pairing code is a bootstrap, not cryptographic authentication by itself.
+The public service UUID is only a discovery hint, not identity or a secret. The current heartbeat marker must never be treated as proof of identity.
 
 ## Proximity state machine
 
 Suggested starting values for field calibration only:
 - Heartbeat interval: 2 seconds while foregrounded.
+- Mark heartbeat missing after 10 seconds without a message (current visual watchdog).
 - Smooth RSSI with rolling median or exponential moving average.
 - Enter weak-signal state only after several consecutive weak samples.
-- Enter separation-suspected state only after sustained loss (initial test value: 10 seconds).
-- Return to nearby only after a stronger recovery threshold is sustained (hysteresis).
-- Disconnected when GATT link or authenticated heartbeat remains absent beyond a reconnect grace period.
-
-The 30 m preference is a field-tuned alert profile, not a physical distance measurement. Tune by device family and test crowded indoor/outdoor settings.
+- Use hysteresis for recovery and sustained-loss thresholds to reduce false alarms.
+- The 30 m preference is a field-tuned alert profile, not a physical distance measurement.
 
 ## Platform constraints
 
-- Android minimum SDK 24 for the selected plugin; configure manifest and runtime permissions.
+- Android minimum SDK 24 for this plugin; platform project and permissions still need generation/configuration.
 - iOS requires `NSBluetoothAlwaysUsageDescription`.
-- Foreground BLE only in the current implementation. Background BLE behavior is not implemented.
+- Foreground BLE only in the current implementation.
 - iOS background execution is system-controlled; continuous scanning/advertising and instant alerts cannot be guaranteed.
-- BLE requires physical devices for testing.
+- BLE requires physical devices for testing; emulators are not suitable.
 
 ## Verification before enabling protection status
 
+- [ ] Generate Android/iOS runner projects and configure permissions.
 - [ ] Build with Flutter and resolve analyzer/compiler issues.
-- [ ] Confirm BLE permission flow on supported Android versions and iOS.
-- [ ] Verify iPhone and Android service advertisement/discovery.
-- [ ] Connect and complete authenticated pairing on both sides.
-- [ ] Validate replay rejection and session expiry.
-- [ ] Test heartbeat, RSSI smoothing, hysteresis and reconnect.
-- [ ] Measure false-positive and missed-alert rates in crowds and indoors.
+- [ ] Verify BLE permission flow on supported Android versions and iOS.
+- [ ] Verify service advertising, discovery, connection and heartbeat on Android ↔ Android, iPhone ↔ iPhone, Android ↔ iPhone.
+- [ ] Add authenticated pairing, encryption and replay rejection.
+- [ ] Add heartbeat loss/reconnect handling and RSSI smoothing/hysteresis.
+- [ ] Add local notification, sound and vibration behavior.
 - [ ] Test locked screen, background, battery saver and Bluetooth toggled off/on.
-- [ ] Confirm local notification, sound and vibration behavior.
+- [ ] Measure false-positive and missed-alert rates in crowds and indoors.
 - [ ] Only then label a session as protected or enable separation alerts.
 
 ## Privacy and safety
