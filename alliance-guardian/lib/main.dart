@@ -338,7 +338,7 @@ class _GuideScreenState extends State<GuideScreen> {
                   icon: const Icon(Icons.copy_rounded),
                   label: const Text('نسخ رمز الربط'),
                 ),
-                const Text('الرمز عشوائي بطول 256 بت + بادئة جلسة. لا ترسله في مجموعة عامة.',
+                const Text('الرمز مفتاح عشوائي 256 بت. لا ترسله في مجموعة عامة.',
                   style: TextStyle(fontSize: 12, color: slate)),
               ],
             ),
