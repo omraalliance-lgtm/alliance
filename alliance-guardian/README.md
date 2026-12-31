@@ -64,7 +64,7 @@ Preserve `lib/main.dart`, `lib/services/guardian_ble_service.dart`, `lib/service
 - Test on physical devices; BLE does not work on emulators.
 
 ### iOS
-- Add `NSBluetoothAlwaysUsageDescription` to `ios/Runner/Info.plist`.
+- Add `NSBluetoothAlwaysUsageDescription` and `NSCameraUsageDescription` to `ios/Runner/Info.plist` (the latter explains that the camera scans the guide's QR pairing code).
 - iOS prompts for CoreBluetooth authorization on first use.
 - Background scanning/advertising is not implemented and cannot be guaranteed continuously by iOS.
 
