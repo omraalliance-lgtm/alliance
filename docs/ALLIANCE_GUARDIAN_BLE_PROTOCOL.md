@@ -17,10 +17,10 @@ The package supports Central and Peripheral roles, scanning, connecting, GATT di
 - Pilgrim writes a one-byte heartbeat marker every two seconds.
 - Guide acknowledges writes and records the last heartbeat time.
 - Guide UI visually marks the heartbeat as missing after 10 seconds without a message.
-- Pilgrim applies a rolling median filter to RSSI samples and uses separate weak/recovery thresholds (hysteresis). A sustained weak signal is marked as separation-suspected.
+- Pilgrim applies a rolling median filter to RSSI samples from the currently connected Guide only, and uses separate weak/recovery thresholds (hysteresis). Unrelated nearby Guardian devices are ignored. A sustained weak signal is marked as separation-suspected.
 - Unit tests cover sustained weak signal, recovery after repeated strong samples, and one isolated weak-signal spike.
 - Foreground system alert sound and haptic feedback are triggered once when either role first suspects separation. These are not background notifications and must be verified on physical devices.
-- This is a basic transport test only: the marker is not authenticated or encrypted.
+- This is a basic transport test only: the marker is not authenticated or encrypted. The pairing and encryption design below remains a planned milestone, not an implemented feature.
 - RSSI is shown as dBm. It is not converted to distance.
 
 Development UUIDs (replace before production):
@@ -61,7 +61,8 @@ The public service UUID is only a discovery hint, not identity or a secret. The 
 
 - [ ] Generate Android/iOS runner projects and configure permissions.
 - [ ] Build with Flutter and resolve analyzer/compiler issues.
-- [ ] Run the RSSI monitor unit tests.
+- [ ] Confirm the GitHub Actions Flutter CI workflow passes dependency resolution, analysis and unit tests.
+- [ ] Run the RSSI monitor unit tests locally.
 - [ ] Verify BLE permission flow on supported Android versions and iOS.
 - [ ] Verify service advertising, discovery, connection and heartbeat on Android ↔ Android, iPhone ↔ iPhone, Android ↔ iPhone.
 - [ ] Add authenticated pairing, encryption and replay rejection.
