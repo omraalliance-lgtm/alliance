@@ -2975,6 +2975,64 @@
       .modal-backdrop{animation:none!important}
     }
 
+
+    /* Stage 1: visual-only preparation journey, scoped to the pre-ihram screen. */
+    .stage-panel:has(.prep-journey) .stage-grid{grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr);gap:22px;align-items:start}
+    .stage-panel:has(.prep-journey) .stage-grid>.card{border:1px solid rgba(103,129,152,.19);border-radius:26px;padding:clamp(17px,2.5vw,28px);background:linear-gradient(155deg,var(--bg-surface),color-mix(in srgb,var(--bg-highlight) 42%,var(--bg-surface)));box-shadow:0 16px 42px rgba(0,44,81,.055)}
+    .stage-panel:has(.prep-journey) .stage-grid>.card:first-child{border-top:3px solid #9CE7B0}
+    .stage-panel:has(.prep-journey) .stage-grid>.card:nth-child(2){border-top:3px solid #678198}
+    .stage-panel:has(.prep-journey) .card-title{font-size:clamp(1.12rem,2vw,1.42rem);letter-spacing:-.025em;line-height:1.55}
+    .stage-panel:has(.prep-journey) .card-subtitle{max-width:62ch;line-height:1.85;color:var(--text-secondary);margin-bottom:20px}
+    .prep-journey{position:relative;margin-top:18px}
+    .prep-journey-track{height:34px;display:flex;align-items:center;justify-content:space-between;position:relative;margin:0 13px 13px;isolation:isolate}
+    .prep-journey-track:before,.prep-journey-track:after{content:"";position:absolute;inset-inline:0;top:50%;height:4px;border-radius:99px;transform:translateY(-50%);z-index:-1}
+    .prep-journey-track:before{background:rgba(103,129,152,.19)}
+    .prep-journey-track:after{inset-inline-start:0;inset-inline-end:auto;width:0;background:linear-gradient(90deg,#9CE7B0,#678198);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+    html[dir="rtl"] .prep-journey-track:after{background:linear-gradient(270deg,#9CE7B0,#678198)}
+    .prep-journey:has(.prep-step.is-checked) .prep-journey-track:after{width:33.333%}
+    .prep-journey:has(.prep-step:nth-of-type(2).is-checked) .prep-journey-track:after{width:66.666%}
+    .prep-journey:has(.prep-step:nth-of-type(3).is-checked) .prep-journey-track:after{width:100%}
+    .prep-journey-node{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:var(--bg-surface);border:2px solid #9BABBA;color:var(--text-secondary);font-size:.67rem;font-weight:850;box-shadow:0 0 0 5px var(--bg-surface);transition:all .3s ease}
+    .prep-step{position:relative;overflow:hidden;border:1px solid rgba(103,129,152,.2);border-radius:19px;background:var(--bg-surface);margin:0 0 11px;transition:border-color .25s ease,box-shadow .25s ease,background .25s ease}
+    .prep-step[open]{border-color:rgba(103,129,152,.45);box-shadow:0 10px 27px rgba(0,44,81,.075);background:color-mix(in srgb,var(--bg-highlight) 34%,var(--bg-surface))}
+    .prep-step.is-checked{border-color:rgba(80,160,120,.42)}
+    .prep-step-summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:70px;padding:14px 16px;cursor:pointer;user-select:none}
+    .prep-step-summary::-webkit-details-marker{display:none}
+    .prep-step-summary>.check-input{width:21px;height:21px;min-width:21px;accent-color:#438E68;margin:0;cursor:pointer}
+    .prep-step-heading{display:flex;align-items:center;gap:11px;flex:1;min-width:0}
+    .prep-step-heading .check-title{font-size:.98rem;line-height:1.55;font-weight:800;color:var(--text-primary)}
+    .prep-step-number{display:grid;place-items:center;width:31px;height:31px;flex:0 0 31px;border-radius:10px;background:rgba(103,129,152,.11);color:#678198;font-size:.7rem;font-weight:900;font-variant-numeric:tabular-nums}
+    .prep-step.is-checked .prep-step-number{background:rgba(156,231,176,.28);color:#286747}
+    .prep-step-chevron{width:9px;height:9px;border-inline-end:2px solid var(--text-secondary);border-bottom:2px solid var(--text-secondary);transform:rotate(45deg);transition:transform .28s ease;margin-inline:7px 3px}
+    .prep-step[open] .prep-step-chevron{transform:rotate(225deg)}
+    .prep-step-content{padding:0 16px 17px 49px;animation:prepReveal .32s cubic-bezier(.2,.8,.2,1) both}
+    @keyframes prepReveal{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
+    .prep-image-slot{width:100%;aspect-ratio:16/8.2;min-height:145px;max-height:245px;border-radius:15px;border:1px dashed rgba(103,129,152,.35);background:linear-gradient(135deg,rgba(204,214,222,.12),rgba(156,231,176,.07));margin:0 0 13px;overflow:hidden}
+    .prep-step-content .check-desc{display:block;color:var(--text-secondary);font-size:.88rem;line-height:1.9}
+    .stage-panel:has(.prep-journey) .guidance-banner{margin-top:18px;border-radius:16px;padding:15px 17px;line-height:1.85;border:1px solid rgba(103,129,152,.18)}
+    .stage-panel:has(.prep-journey) .stage-grid>.card:nth-child(2) .dua-block{border-radius:17px;padding:17px;background:rgba(156,231,176,.075);border:1px solid rgba(103,129,152,.16)}
+    .stage-panel:has(.prep-journey) .stage-grid>.card:nth-child(2) .dua-arabic{font-size:clamp(1.5rem,3vw,2rem);line-height:2.05}
+    .stage-panel:has(.prep-journey) .counter-readout{border-radius:15px;padding:13px 15px;background:var(--bg-highlight)}
+    .stage-panel:has(.prep-journey) .stage-nav-footer{margin-top:20px;border:1px solid rgba(103,129,152,.16);border-radius:20px;padding:16px 18px;background:var(--bg-surface)}
+    html.dark .stage-panel:has(.prep-journey) .stage-grid>.card{border-color:rgba(204,214,222,.14);box-shadow:0 18px 44px rgba(0,0,0,.2);background:linear-gradient(155deg,var(--bg-surface),color-mix(in srgb,var(--bg-highlight) 35%,var(--bg-surface)))}
+    html.dark .prep-step{border-color:rgba(204,214,222,.16);background:var(--bg-surface)}
+    html.dark .prep-step[open]{background:color-mix(in srgb,var(--bg-highlight) 55%,var(--bg-surface));border-color:rgba(156,231,176,.4)}
+    html.dark .prep-image-slot{background:linear-gradient(135deg,rgba(204,214,222,.035),rgba(156,231,176,.045));border-color:rgba(204,214,222,.22)}
+    html.dark .prep-step-number{background:rgba(204,214,222,.1);color:#B0EEC2}
+    @media(max-width:820px){
+      .stage-panel:has(.prep-journey) .stage-grid{grid-template-columns:1fr;gap:15px}
+      .stage-panel:has(.prep-journey) .stage-grid>.card{border-radius:21px;padding:17px}
+      .prep-step-summary{min-height:65px;padding:12px 13px;gap:9px}
+      .prep-step-heading{gap:8px}
+      .prep-step-heading .check-title{font-size:.91rem}
+      .prep-step-content{padding:0 13px 15px}
+      .prep-image-slot{aspect-ratio:16/9;min-height:125px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .prep-step,.prep-step-chevron,.prep-journey-track:after,.prep-journey-node{transition:none!important}
+      .prep-step-content{animation:none!important}
+    }
+
   </style>
 </head>
 <body>
@@ -4904,28 +4962,22 @@
             '<section class="card" aria-label="' + escapeHtml(s1.sec1Title) + '">' +
               '<h3 class="card-title">' + escapeHtml(s1.sec1Title) + '</h3>' +
               '<p class="card-subtitle">' + escapeHtml(s1.sec1Sub) + '</p>' +
-              '<div class="checklist">' +
-                '<label class="check-row ' + (c.ghusl ? 'is-checked' : '') + '">' +
-                  '<input class="check-input" type="checkbox" data-check="ghusl" ' + (c.ghusl ? 'checked' : '') + ' />' +
-                  '<span>' +
-                    '<span class="check-title">' + escapeHtml(s1.checks.ghusl.title) + '</span>' +
-                    '<span class="check-desc">' + escapeHtml(s1.checks.ghusl.desc) + '</span>' +
-                  '</span>' +
-                '</label>' +
-                '<label class="check-row ' + (c.perfume ? 'is-checked' : '') + '">' +
-                  '<input class="check-input" type="checkbox" data-check="perfume" ' + (c.perfume ? 'checked' : '') + ' />' +
-                  '<span>' +
-                    '<span class="check-title">' + escapeHtml(s1.checks.perfume.title) + '</span>' +
-                    '<span class="check-desc">' + escapeHtml(s1.checks.perfume.desc) + '</span>' +
-                  '</span>' +
-                '</label>' +
-                '<label class="check-row ' + (c.clothing ? 'is-checked' : '') + '">' +
-                  '<input class="check-input" type="checkbox" data-check="clothing" ' + (c.clothing ? 'checked' : '') + ' />' +
-                  '<span>' +
-                    '<span class="check-title">' + escapeHtml(s1.checks.clothing.title) + '</span>' +
-                    '<span class="check-desc">' + escapeHtml(s1.checks.clothing.desc) + '</span>' +
-                  '</span>' +
-                '</label>' +
+              '<div class="prep-journey">' +
+                '<div class="prep-journey-track" aria-hidden="true"><span class="prep-journey-node">01</span><span class="prep-journey-node">02</span><span class="prep-journey-node">03</span></div>' +
+                '<div class="checklist prep-accordion-list">' +
+                  '<details class="prep-step ' + (c.ghusl ? 'is-checked' : '') + '" name="prep-journey-step" open>' +
+                    '<summary class="prep-step-summary"><input class="check-input" type="checkbox" data-check="ghusl" ' + (c.ghusl ? 'checked' : '') + ' /><span class="prep-step-heading"><span class="prep-step-number">01</span><span class="check-title">' + escapeHtml(s1.checks.ghusl.title) + '</span></span><span class="prep-step-chevron" aria-hidden="true"></span></summary>' +
+                    '<div class="prep-step-content"><div class="prep-image-slot" aria-hidden="true"></div><span class="check-desc">' + escapeHtml(s1.checks.ghusl.desc) + '</span></div>' +
+                  '</details>' +
+                  '<details class="prep-step ' + (c.perfume ? 'is-checked' : '') + '" name="prep-journey-step">' +
+                    '<summary class="prep-step-summary"><input class="check-input" type="checkbox" data-check="perfume" ' + (c.perfume ? 'checked' : '') + ' /><span class="prep-step-heading"><span class="prep-step-number">02</span><span class="check-title">' + escapeHtml(s1.checks.perfume.title) + '</span></span><span class="prep-step-chevron" aria-hidden="true"></span></summary>' +
+                    '<div class="prep-step-content"><div class="prep-image-slot" aria-hidden="true"></div><span class="check-desc">' + escapeHtml(s1.checks.perfume.desc) + '</span></div>' +
+                  '</details>' +
+                  '<details class="prep-step ' + (c.clothing ? 'is-checked' : '') + '" name="prep-journey-step">' +
+                    '<summary class="prep-step-summary"><input class="check-input" type="checkbox" data-check="clothing" ' + (c.clothing ? 'checked' : '') + ' /><span class="prep-step-heading"><span class="prep-step-number">03</span><span class="check-title">' + escapeHtml(s1.checks.clothing.title) + '</span></span><span class="prep-step-chevron" aria-hidden="true"></span></summary>' +
+                    '<div class="prep-step-content"><div class="prep-image-slot" aria-hidden="true"></div><span class="check-desc">' + escapeHtml(s1.checks.clothing.desc) + '</span></div>' +
+                  '</details>' +
+                '</div>' +
               '</div>' +
               '<hr class="divider" />' +
               '<div class="guidance-banner">' +
