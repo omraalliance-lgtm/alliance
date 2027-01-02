@@ -2846,6 +2846,61 @@
       .card,.upgrade-card,.real-photo-card,.offline-hub-card,.faq-item,.step-tab{transition:none!important}
     }
 
+
+    /* Premium glass modal: keep the selected content crisp, blur everything behind it */
+    .modal-backdrop{
+      background:rgba(0,24,45,.38)!important;
+      -webkit-backdrop-filter:blur(13px) saturate(.78)!important;
+      backdrop-filter:blur(13px) saturate(.78)!important;
+      padding:clamp(12px,3vw,24px);
+      animation:alliance-glass-in .32s ease both;
+    }
+    @keyframes alliance-glass-in{from{opacity:0;backdrop-filter:blur(0)}to{opacity:1;backdrop-filter:blur(13px) saturate(.78)}}
+    .modal-dialog{
+      background:color-mix(in srgb,var(--bg-surface) 91%,transparent)!important;
+      -webkit-backdrop-filter:blur(22px) saturate(1.15);
+      backdrop-filter:blur(22px) saturate(1.15);
+      border:1px solid rgba(255,255,255,.38)!important;
+      border-radius:26px!important;
+      box-shadow:0 30px 90px rgba(0,20,38,.34),0 2px 10px rgba(0,44,81,.08),inset 0 1px 0 rgba(255,255,255,.42)!important;
+      animation:alliance-glass-dialog .42s cubic-bezier(.18,.9,.25,1) both;
+    }
+    @keyframes alliance-glass-dialog{
+      from{opacity:0;transform:translateY(22px) scale(.965);filter:blur(5px)}
+      to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+    }
+    .modal-header{
+      background:linear-gradient(120deg,rgba(0,44,81,.075),rgba(156,231,176,.12));
+      border-bottom:1px solid var(--alliance-line);
+      padding:17px 20px;
+    }
+    .modal-title{font-size:clamp(1.05rem,2.5vw,1.28rem);letter-spacing:-.025em}
+    .modal-close{
+      border-radius:13px;
+      background:rgba(255,255,255,.48);
+      transition:transform .2s ease,background .2s ease,box-shadow .2s ease;
+    }
+    .modal-close:hover{transform:rotate(90deg);background:rgba(156,231,176,.28);box-shadow:0 5px 14px rgba(0,44,81,.1)}
+    .modal-body{overscroll-behavior:contain}
+    .modal-footer{background:rgba(103,129,152,.055);border-top:1px solid var(--alliance-line)}
+    html.dark .modal-backdrop{background:rgba(0,8,18,.52)!important}
+    html.dark .modal-dialog{
+      background:color-mix(in srgb,var(--bg-surface) 88%,transparent)!important;
+      border-color:rgba(204,214,222,.16)!important;
+      box-shadow:0 30px 90px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.08)!important;
+    }
+    html.dark .modal-header{background:linear-gradient(120deg,rgba(0,44,81,.32),rgba(156,231,176,.06))}
+    html.dark .modal-close{background:rgba(204,214,222,.08)}
+    @media(max-width:640px){
+      .modal-backdrop{padding:10px}
+      .modal-dialog{max-height:min(88dvh,820px);border-radius:21px!important}
+      .modal-header{padding:14px 16px}
+      .modal-body{padding:16px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .modal-backdrop,.modal-dialog{animation:none!important}
+    }
+
 </style>
 </head>
 <body>
