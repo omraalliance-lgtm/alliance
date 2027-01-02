@@ -2509,6 +2509,54 @@
     /* The removed pre-trip center must not leave any layout gap */
     .upgrade-center{display:none!important}
 
+  
+    /* Alliance modern interaction system */
+    :root{--motion-fast:150ms;--motion-smooth:260ms;--motion-spring:cubic-bezier(.2,.85,.25,1)}
+    html{scroll-behavior:smooth}
+    button,[role="button"],.step-tab,a,.card,.stage-panel,.assistant-launcher,.assistant-panel,
+    input,select,textarea{ -webkit-tap-highlight-color:transparent }
+    button,[role="button"],.step-tab,a,.assistant-launcher{
+      position:relative;overflow:hidden;
+      transition:transform var(--motion-fast) var(--motion-spring),box-shadow var(--motion-smooth) ease,
+        background-color var(--motion-smooth) ease,border-color var(--motion-smooth) ease,
+        color var(--motion-smooth) ease,filter var(--motion-smooth) ease;
+      transform:translateZ(0)
+    }
+    button:not(:disabled):hover,[role="button"]:not([aria-disabled="true"]):hover,
+    .step-tab:hover,.assistant-launcher:hover{transform:translateY(-2px);filter:brightness(1.035);box-shadow:0 9px 22px rgba(0,44,81,.13)}
+    button:not(:disabled):active,[role="button"]:not([aria-disabled="true"]):active,
+    .step-tab:active,.assistant-launcher:active{transform:translateY(1px) scale(.975);transition-duration:90ms}
+    button:disabled{cursor:not-allowed;filter:grayscale(.25);opacity:.58}
+    button:focus-visible,[role="button"]:focus-visible,.step-tab:focus-visible,a:focus-visible,
+    input:focus-visible,select:focus-visible,textarea:focus-visible{
+      outline:3px solid rgba(156,231,176,.95);outline-offset:3px
+    }
+    button::after,[role="button"]::after,.step-tab::after,.assistant-launcher::after{
+      content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+      background:radial-gradient(circle at var(--tap-x,50%) var(--tap-y,50%),rgba(255,255,255,.38) 0,rgba(255,255,255,0) 58%);
+      opacity:0;transform:scale(.65);transition:opacity 420ms ease,transform 520ms ease
+    }
+    .alliance-ripple{position:absolute;border-radius:50%;pointer-events:none;z-index:5;
+      background:rgba(255,255,255,.42);transform:scale(0);animation:alliance-ripple 560ms ease-out forwards}
+    @keyframes alliance-ripple{to{transform:scale(1);opacity:0}}
+    .alliance-tap::after{opacity:1;transform:scale(1)}
+    .card,.stage-panel,.assistant-panel,.modal-card,.upgrade-card{
+      transition:transform var(--motion-smooth) var(--motion-spring),box-shadow var(--motion-smooth) ease,
+        border-color var(--motion-smooth) ease
+    }
+    .card:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(0,44,81,.09)}
+    .step-tab[aria-current="step"],.step-tab.active{box-shadow:0 5px 16px rgba(0,44,81,.14)}
+    input,select,textarea{transition:border-color var(--motion-fast) ease,box-shadow var(--motion-fast) ease,background-color var(--motion-fast) ease}
+    input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px rgba(156,231,176,.2)}
+    .assistant-launcher.is-launching{animation:alliance-launch .55s var(--motion-spring)}
+    @keyframes alliance-launch{0%{transform:scale(1)}45%{transform:scale(1.12) rotate(-4deg)}75%{transform:scale(.96) rotate(2deg)}100%{transform:scale(1) rotate(0)}}
+    .modal-card{animation:alliance-modal-in .28s var(--motion-spring)}
+    @keyframes alliance-modal-in{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @media(hover:none){.card:hover{transform:none;box-shadow:inherit}}
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+    }
+
   </style>
 </head>
 <body>
@@ -7027,75 +7075,39 @@
       });
 
 
-      /* Progressive enhancements: persisted travel checklist and accessibility controls */
-      (function initAllianceUpgradeCenter() {
-        var key = 'alliance_travel_preparation_v1';
-        var checks = Array.prototype.slice.call(document.querySelectorAll('[data-trip-check]'));
-        var feedback = document.getElementById('upgrade-feedback');
-        var progress = document.getElementById('upgrade-progress');
-        var progressBar = document.getElementById('upgrade-progress-bar');
-        var progressText = document.getElementById('upgrade-progress-text');
-        function readSaved() {
-          try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; }
-          catch (e) { return {}; }
-        }
-        function updateProgress() {
-          var count = checks.filter(function (el) { return el.checked; }).length;
-          if (progress) progress.setAttribute('aria-valuenow', String(count));
-          if (progressBar) progressBar.style.width = (count / Math.max(checks.length, 1) * 100) + '%';
-          if (progressText) progressText.textContent = count + ' من ' + checks.length + ' عناصر مكتملة';
-        }
-        var saved = readSaved();
-        checks.forEach(function (el) {
-          el.checked = saved[el.getAttribute('data-trip-check')] === true;
-          el.addEventListener('change', function () {
-            var current = readSaved();
-            current[el.getAttribute('data-trip-check')] = el.checked;
-            try { localStorage.setItem(key, JSON.stringify(current)); } catch (e) {
-              if (feedback) feedback.textContent = 'تعذر الحفظ على هذا الجهاز؛ يمكنك متابعة القائمة يدوياً.';
-            }
-            updateProgress();
-          });
-        });
-        updateProgress();
-        document.getElementById('upgrade-reset').addEventListener('click', function () {
-          checks.forEach(function (el) { el.checked = false; });
-          try { localStorage.removeItem(key); } catch (e) {}
-          updateProgress();
-          if (feedback) feedback.textContent = 'تمت إعادة ضبط قائمة الاستعداد.';
-        });
-        document.getElementById('upgrade-font').addEventListener('click', function () {
-          document.body.classList.toggle('upgrade-large');
-          var active = document.body.classList.contains('upgrade-large');
-          if (feedback) feedback.textContent = active ? 'تم تكبير النصوص.' : 'تمت إعادة حجم النصوص إلى الوضع العادي.';
-        });
-        document.getElementById('upgrade-contrast').addEventListener('click', function () {
-          document.documentElement.classList.toggle('upgrade-high-contrast');
-          var active = document.documentElement.classList.contains('upgrade-high-contrast');
-          var styleId = 'upgrade-contrast-style';
-          var style = document.getElementById(styleId);
-          if (active && !style) {
-            style = document.createElement('style');
-            style.id = styleId;
-            style.textContent = 'html.upgrade-high-contrast{--border-hairline:#456176;--text-secondary:var(--text-primary)} html.upgrade-high-contrast .upgrade-check{border:1px solid var(--border-strong)}';
-            document.head.appendChild(style);
-          } else if (!active && style) { style.remove(); }
-          if (feedback) feedback.textContent = active ? 'تم تفعيل التباين الأوضح.' : 'تم إيقاف التباين الأوضح.';
-        });
-        document.getElementById('upgrade-copy-link').addEventListener('click', function () {
-          var url = window.location.href;
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(url).then(function () {
-              if (feedback) feedback.textContent = 'تم نسخ رابط الموقع.';
-            }).catch(function () {
-              if (feedback) feedback.textContent = 'انسخ الرابط من شريط العنوان في المتصفح.';
-            });
-          } else if (feedback) { feedback.textContent = 'انسخ الرابط من شريط العنوان في المتصفح.'; }
-        });
-      })();
-
       render();
     })();
   </script>
+
+  <script>
+  (function allianceInteractiveMotion(){
+    if(window.__allianceInteractiveMotionReady)return;
+    window.__allianceInteractiveMotionReady=true;
+    document.addEventListener('pointerdown',function(e){
+      var target=e.target.closest('button,[role="button"],.step-tab,.assistant-launcher');
+      if(!target||target.disabled||target.getAttribute('aria-disabled')==='true')return;
+      var rect=target.getBoundingClientRect();
+      var x=e.clientX-rect.left,y=e.clientY-rect.top;
+      target.style.setProperty('--tap-x',(x/Math.max(rect.width,1)*100)+'%');
+      target.style.setProperty('--tap-y',(y/Math.max(rect.height,1)*100)+'%');
+      target.classList.remove('alliance-tap');
+      void target.offsetWidth;target.classList.add('alliance-tap');
+      var ripple=document.createElement('span');
+      ripple.className='alliance-ripple';
+      var size=Math.max(rect.width,rect.height)*1.65;
+      ripple.style.width=size+'px';ripple.style.height=size+'px';
+      ripple.style.left=(x-size/2)+'px';ripple.style.top=(y-size/2)+'px';
+      target.appendChild(ripple);
+      window.setTimeout(function(){ripple.remove();target.classList.remove('alliance-tap')},600);
+    },{passive:true});
+    document.addEventListener('click',function(e){
+      var target=e.target.closest('button,[role="button"],.step-tab,.assistant-launcher');
+      if(!target||target.disabled||target.getAttribute('aria-disabled')==='true')return;
+      target.classList.remove('alliance-clicked');void target.offsetWidth;target.classList.add('alliance-clicked');
+      window.setTimeout(function(){target.classList.remove('alliance-clicked')},360);
+    });
+  })();
+  </script>
+
 </body>
 </html>
