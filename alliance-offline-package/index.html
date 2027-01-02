@@ -7302,10 +7302,47 @@
         return '<div class="assistant-detail"><div class="assistant-detail-heading">' + escapeHtml(heading) + '</div>' + body + '<div class="assistant-detail-note">تنبيه: هذا شرح تعليمي عام، وليس فتوى لحالة شخصية. اتبع إرشادات الحرم واسأل أهل العلم عند وجود عذر أو إشكال.</div></div>';
       }
 
+      function assistantNextStep(stage, lang) {
+        var steps = {
+          ar: [
+            ['الطواف','بعد الإحرام والتلبية، توجّه إلى المسجد الحرام وابدأ الطواف من محاذاة الحجر الأسود. أكمل سبعة أشواط والكعبة عن يسارك، دون مزاحمة.'],
+            ['ركعتا الطواف وزمزم','بعد إكمال الطواف، صلّ ركعتين في مكان مناسب إن تيسر دون تعطيل المصلين، ثم اشرب من زمزم إن تيسر.'],
+            ['السعي بين الصفا والمروة','ابدأ من الصفا إلى المروة. كل انتقال شوط واحد، حتى تكمل سبعة أشواط وتنتهي بالمروة.'],
+            ['الحلق أو التقصير','بعد إتمام السعي، يحلق الرجل أو يقصر، والحلق أفضل. والمرأة تقصر من أطراف شعرها ولا تحلق.'],
+            ['إتمام العمرة','بهذا تكون قد أتممت أعمال العمرة. إذا عندك شك في عمل سابق أو حالة خاصة، اسأل مرشداً مؤهلاً ولا تعتمد على التخمين.']
+          ],
+          fr: [
+            ['Le Tawaf','Après l’Ihram et la Talbiya, commencez les sept tours à hauteur de la Pierre noire, la Kaaba à votre gauche, sans bousculer.'],
+            ['Deux unités de prière et Zamzam','Après le Tawaf, priez deux unités dans un endroit adapté si possible, puis buvez de Zamzam si disponible.'],
+            ['Le Sa’i entre Safa et Marwa','Commencez à Safa vers Marwa. Chaque trajet compte pour un tour ; terminez sept trajets à Marwa.'],
+            ['Rasage ou raccourcissement','Après le Sa’i, l’homme se rase ou raccourcit ses cheveux. La femme raccourcit les pointes et ne se rase pas.'],
+            ['Omra terminée','Vous avez terminé les rites de la Omra. Pour un doute ou un cas particulier, consultez un guide qualifié.']
+          ],
+          en: [
+            ['Tawaf','After entering Ihram and saying the Talbiyah, begin seven circuits in line with the Black Stone, keeping the Kaaba to your left. Do not push.'],
+            ['Two rak‘ahs and Zamzam','After Tawaf, pray two units in a suitable place if possible, then drink Zamzam if available.'],
+            ['Sa’i between Safa and Marwa','Start at Safa toward Marwa. Each one-way journey is one lap; complete seven, ending at Marwa.'],
+            ['Shaving or trimming','After Sa’i, men shave or trim their hair. Women trim the ends and do not shave.'],
+            ['Umrah completed','You have completed the Umrah rites. For uncertainty or special circumstances, ask a qualified guide.']
+          ]
+        };
+        var list=steps[lang]||steps.ar, index=Math.max(0,Math.min(4,Number(stage)||1));
+        return {stage:index+1,title:list[index][0],body:list[index][1]};
+      }
       function assistantAnswerSingle(q) {
         var item=assistantMatch(q), lang=state.lang, answer;
         var follow=assistantNormalize(q), last=assistantHistory[assistantHistory.length-1];
-        var followMore=/^(وضح|زيد وضح|اشرح|فصل|علاش|علاه|لماذا|كيفاش|كيف|زيد|زيدلي شرح|زيد فسر|فسرلي|فهمني اكثر|ما فهمتش|مفهمتش|عاود شرح|بالتفصيل|شرح اكثر|more|explain|pourquoi|explique|وهذا|وهذي|وهي|وهو|ومن بعد|وبعدها|ثم|كيف نديرها|كيف ندير هذا|واش معناه|وش معناها|يعني|زيد مثال|اعطيني مثال|مثال)$/.test(follow);
+        var asksNext=/^(ومن بعد|وش من بعد|واش من بعد|وبعدها|بعدها|ثم|والخطوة التالية|الخطوه التاليه|next|what next|et apres|ensuite)$/.test(follow);
+        var asksContext=/^(واذا|اذا|ولو|وكي|كي|نسيت|واذا نسيت|اذا نسيت|واذا صار|اذا صرا|لوكان|هل لازم|نقدر|واش اذا|وش اذا)/.test(follow);
+        if(last && asksNext && last.stage) {
+          var next=assistantNextStep(last.stage,lang);
+          var msg=lang==='fr'?'Étape suivante : ':lang==='en'?'Next step: ':'الخطوة الجاية: ';
+          assistantHistory.push({q:q,answer:next.title+' — '+next.body,stage:next.stage,item:null});
+          assistantAppend('<p><strong>'+escapeHtml(msg+next.title)+'</strong></p><p>'+escapeHtml(next.body)+'</p><div class="assistant-actions"><button type="button" data-assistant-stage="'+next.stage+'">'+escapeHtml(assistantText('stage'))+'</button></div>','bot');
+          return;
+        }
+        if(last && !item && asksContext) item=assistantMatch(last.q+' '+q);
+        var followMore=/^(وضح|زيد وضح|اشرح|فصل|علاش|علاه|لماذا|كيفاش|كيف|زيد|زيدلي شرح|زيد فسر|فسرلي|فهمني اكثر|ما فهمتش|مفهمتش|عاود شرح|بالتفصيل|شرح اكثر|more|explain|pourquoi|explique|وهذا|وهذي|وهي|وهو|كيف نديرها|كيف ندير هذا|واش معناه|وش معناها|يعني|زيد مثال|اعطيني مثال|مثال)$/.test(follow);
         var followSimple=/^(بسّط|بسط|اختصر|simplify|simplifier|بكلمات بسيطة|بلا تعقيد)$/.test(follow);
         if(last && (followMore||followSimple)){
           if(!last.item){
