@@ -7115,9 +7115,23 @@
         window.navigator.standalone === true;
       var isIOS = /iphone|ipad|ipod/.test((window.navigator.userAgent || '').toLowerCase());
 
+      var offlineToastTimer = null;
       function updateOfflineToast() {
         if (!offlineToastEl) return;
-        offlineToastEl.hidden = navigator.onLine !== false;
+        if (offlineToastTimer !== null) {
+          window.clearTimeout(offlineToastTimer);
+          offlineToastTimer = null;
+        }
+        // Show the offline notice briefly; do not leave a permanent banner.
+        if (navigator.onLine === false) {
+          offlineToastEl.hidden = false;
+          offlineToastTimer = window.setTimeout(function () {
+            offlineToastEl.hidden = true;
+            offlineToastTimer = null;
+          }, 4200);
+        } else {
+          offlineToastEl.hidden = true;
+        }
       }
 
       function refreshInstallButton() {
@@ -7193,7 +7207,16 @@
           navigator.serviceWorker.ready.then(function (reg) {
             if (!reg || !reg.active) return;
             var urls = collectSameOriginUrls();
-            if (urls.length === 0) return;
+            // The five ritual photos are external Wikimedia images; ask the
+            // service worker to save them on the first online visit as well.
+            if (urls.length === 0) urls = [];
+            urls = urls.concat([
+              'https://commons.wikimedia.org/wiki/Special:FilePath/Zu_%27l-Hulafa.jpg?width=1800',
+              'https://commons.wikimedia.org/wiki/Special:FilePath/The_Kaaba_during_Hajj.jpg?width=1800',
+              'https://commons.wikimedia.org/wiki/Special:FilePath/Maqam_Ibrahim1.jpg?width=1600',
+              'https://commons.wikimedia.org/wiki/Special:FilePath/Mas%27aa2.jpg?width=1800',
+              'https://commons.wikimedia.org/wiki/Special:FilePath/After_casting_their_stones_the_first_day%2C_pilgrims_trim_%28or_shave_if_they_are_men%29_their_hair_and_remove_their_ihram_clothes._-_Flickr_-_Al_Jazeera_English.jpg?width=1800'
+            ]);
             var ch = typeof MessageChannel !== 'undefined' ? new MessageChannel() : null;
             if (ch) {
               ch.port1.onmessage = function () {
