@@ -42,6 +42,27 @@ assert.ok((audioBlock.match(/\['/g) || []).length >= 30, 'Expected at least 30 a
 assert.match(html, /assistantBuildQuestionIndex/);
 assert.match(html, /function assistantNormalize/);
 assert.match(html, /function assistantFindContext/);
+
+// Exercise real local language normalization with representative Darija and Arabizi.
+const normalizeMatch = html.match(/function assistantNormalize\(s\) \{([\s\S]*?)\n      \}\n      function assistantTokens/);
+assert.ok(normalizeMatch, 'Expected the complete assistant normalizer');
+const normalizeSandbox = {};
+new vm.Script('function assistantNormalize(s) {' + normalizeMatch[1] + '\n}').runInNewContext(normalizeSandbox);
+assert.match(normalizeSandbox.assistantNormalize('kifach nroh'), /كيف نروح/);
+assert.match(normalizeSandbox.assistantNormalize('rani t3ebt bezaf'), /راني تعبت كثير/);
+assert.match(normalizeSandbox.assistantNormalize('فاتني الميقات'), /تجاوز الميقات/);
+assert.match(normalizeSandbox.assistantNormalize('نسيت عدد الاشواط'), /نسيان عدد الاشواط/);
+
+// The context helper must retrieve the latest answerable topic, skipping unknown replies.
+const contextMatch = html.match(/function assistantFindContext\(\) \{[\s\S]*?\n      \}/);
+assert.ok(contextMatch, 'Expected assistant context retrieval');
+const contextSandbox = { assistantHistory: [
+  { q: 'كيف أبدأ الطواف؟', item: { stage: 2 }, stage: 2 },
+  { q: 'سؤال غير معروف', item: null },
+] };
+new vm.Script(contextMatch[0] + '\nthis.foundContext = assistantFindContext();').runInNewContext(contextSandbox);
+assert.equal(contextSandbox.foundContext.q, 'كيف أبدأ الطواف؟');
+
 assert.match(html, /contextualFollow/);
 assert.match(html, /assistantFindContext\(\)/);
 assert.match(html, /ضياع المجموعة/);
