@@ -286,6 +286,23 @@
       background: linear-gradient(90deg, var(--accent-emerald), var(--accent-gold));
     }
 
+    /* Five individual Umrah stage meters */
+    .stage-meter-section { margin: 14px 0 12px; }
+    .stage-meter-heading { margin: 0 0 9px; color: var(--text-primary); font-size: .9rem; font-weight: 800; }
+    .stage-meter-grid { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 9px; }
+    .stage-meter-card { min-width: 0; display: flex; align-items: center; gap: 9px; padding: 10px; border: 1px solid var(--border-hairline); border-radius: 13px; background: var(--bg-canvas); transition: border-color .2s ease, transform .2s ease, background .2s ease; }
+    .stage-meter-card.is-current { border-color: var(--accent-emerald); background: var(--bg-highlight); }
+    .stage-meter-card.is-complete .stage-meter-ring { box-shadow: 0 0 0 3px color-mix(in srgb,var(--accent-gold) 22%,transparent); }
+    .stage-meter-ring { --meter-progress: 0%; width: 48px; height: 48px; flex: 0 0 48px; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(var(--accent-emerald) var(--meter-progress),var(--bg-subtle) 0); transition: background .45s cubic-bezier(.16,1,.3,1); position: relative; }
+    .stage-meter-ring::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--bg-surface); }
+    .stage-meter-value { position: relative; z-index: 1; font-size: .68rem; font-weight: 900; color: var(--text-primary); direction: ltr; }
+    .stage-meter-copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .stage-meter-name { color: var(--text-primary); font-size: .78rem; font-weight: 800; line-height: 1.35; }
+    .stage-meter-count { color: var(--text-muted); font-size: .7rem; font-variant-numeric: tabular-nums; }
+    @media(max-width:760px) { .stage-meter-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .stage-meter-card:last-child { grid-column: 1 / -1; } }
+    @media(max-width:380px) { .stage-meter-grid { gap: 6px; } .stage-meter-card { padding: 8px 6px; gap: 7px; } .stage-meter-ring { width: 42px; height: 42px; flex-basis: 42px; } .stage-meter-name { font-size: .72rem; } }
+    @media(prefers-reduced-motion:reduce) { .stage-meter-card,.stage-meter-ring { transition: none; } }
+
     .stepper-nav {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -3024,6 +3041,16 @@
       <div class="progress-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20" id="progress-bar">
         <div class="progress-bar-fill" id="progress-bar-fill" style="width: 20%;"></div>
       </div>
+      <section class="stage-meter-section" aria-labelledby="stage-meter-heading">
+        <h2 class="stage-meter-heading" id="stage-meter-heading">تقدّم كل مرحلة</h2>
+        <div class="stage-meter-grid" id="stage-meter-grid" aria-live="polite">
+          <div class="stage-meter-card"><div class="stage-meter-ring"><span class="stage-meter-value">0%</span></div><div class="stage-meter-copy"><span class="stage-meter-name">الإحرام</span><span class="stage-meter-count">0 / 4</span></div></div>
+          <div class="stage-meter-card"><div class="stage-meter-ring"><span class="stage-meter-value">0%</span></div><div class="stage-meter-copy"><span class="stage-meter-name">الطواف</span><span class="stage-meter-count">0 / 7</span></div></div>
+          <div class="stage-meter-card"><div class="stage-meter-ring"><span class="stage-meter-value">0%</span></div><div class="stage-meter-copy"><span class="stage-meter-name">المقام وزمزم</span><span class="stage-meter-count">0 / 2</span></div></div>
+          <div class="stage-meter-card"><div class="stage-meter-ring"><span class="stage-meter-value">0%</span></div><div class="stage-meter-copy"><span class="stage-meter-name">السعي</span><span class="stage-meter-count">0 / 7</span></div></div>
+          <div class="stage-meter-card"><div class="stage-meter-ring"><span class="stage-meter-value">0%</span></div><div class="stage-meter-copy"><span class="stage-meter-name">الحلق والتقصير</span><span class="stage-meter-count">0 / 1</span></div></div>
+        </div>
+      </section>
       <nav class="stepper-nav" aria-label="التنقل بين مراحل العمرة">
         <button type="button" class="step-tab is-active" data-step="1">
           <span class="step-tab-num tabular-nums">1</span>
@@ -4438,6 +4465,7 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {}
+        if (typeof updateProgressUI === 'function' && document.getElementById('stage-meter-grid')) updateProgressUI();
       }
 
       var state = loadState();
@@ -4552,15 +4580,44 @@
         }
       }
 
+      function getStageMeterData() {
+        var done = state.umrahCompleted;
+        var checks = state.ihramChecklist || {};
+        var data = [
+          {stage:1,done:done?4:(Number(!!checks.ghusl)+Number(!!checks.perfume)+Number(!!checks.clothing)+Number(state.talbiyahCount>=1)),total:4,ar:'الإحرام',fr:'Ihram',en:'Ihram',countAr:'عناصر مكتملة',countFr:'éléments terminés',countEn:'items complete'},
+          {stage:2,done:done?7:Math.min(7,state.tawafRound||0),total:7,ar:'الطواف',fr:'Tawaf',en:'Tawaf',countAr:'أشواط',countFr:'tours',countEn:'rounds'},
+          {stage:3,done:done?2:(Number(!!state.maqamPrayed)+Number(!!state.zamzamDrunk)),total:2,ar:'المقام وزمزم',fr:'Maqam et Zamzam',en:'Maqam & Zamzam',countAr:'خطوتان',countFr:'étapes',countEn:'steps'},
+          {stage:4,done:done?7:Math.min(7,state.saiLap||0),total:7,ar:'السعي',fr:'Sa’i',en:'Sa’i',countAr:'أشواط',countFr:'trajets',countEn:'laps'},
+          {stage:5,done:done?1:Number(!!state.halqConfirmed),total:1,ar:'الحلق والتقصير',fr:'Rasage / raccourcissement',en:'Hair trimming',countAr:'تأكيد',countFr:'confirmation',countEn:'confirmation'}
+        ];
+        data.forEach(function(item){item.percent=Math.round(item.done/item.total*100);});
+        return data;
+      }
+
+      function renderStageMeters(items) {
+        var root=document.getElementById('stage-meter-grid');
+        if(!root)return;
+        var lang=state.lang;
+        var labels={ar:'تقدّم كل مرحلة',fr:'Progression de chaque étape',en:'Progress by stage'};
+        var heading=document.getElementById('stage-meter-heading');
+        if(heading)heading.textContent=labels[lang]||labels.ar;
+        root.innerHTML=items.map(function(item){
+          var name=item[lang]||item.ar;
+          var countLabel=lang==='ar'?item.countAr:(lang==='fr'?item.countFr:item.countEn);
+          var current=!state.umrahCompleted&&state.currentStage===item.stage;
+          var complete=item.percent===100;
+          var pct=lang==='ar'?toDigits(item.percent)+'٪':item.percent+'%';
+          var count=(lang==='ar'?toDigits(item.done)+' / '+toDigits(item.total):item.done+' / '+item.total);
+          var status=complete?(lang==='ar'?'مكتملة':lang==='fr'?'Terminée':'Completed'):(lang==='ar'?'قيد الإنجاز':lang==='fr'?'En cours':'In progress');
+          return '<div class="stage-meter-card'+(current?' is-current':'')+(complete?' is-complete':'')+'" role="group" aria-label="'+escapeHtml(name)+': '+escapeHtml(pct)+'"><div class="stage-meter-ring" style="--meter-progress:'+item.percent+'%"><span class="stage-meter-value">'+escapeHtml(pct)+'</span></div><div class="stage-meter-copy"><span class="stage-meter-name">'+escapeHtml(name)+'</span><span class="stage-meter-count">'+escapeHtml(count)+' · '+escapeHtml(countLabel)+'</span><span class="stage-meter-count">'+escapeHtml(status)+'</span></div></div>';
+        }).join('');
+      }
+
       function updateProgressUI() {
         var tr = L();
         var meta = tr.stagesMeta[state.currentStage - 1];
-        var completedCount = state.umrahCompleted ? 5 : state.completedStages.length;
-        var percent = state.umrahCompleted
-          ? 100
-          : (state.currentStage === 6
-            ? Math.max(20, Math.round((completedCount / 5) * 100))
-            : Math.max(Math.round((state.currentStage / 5) * 100), Math.round((completedCount / 5) * 100)));
+        var meterData = getStageMeterData();
+        var percent = Math.round(meterData.reduce(function(sum,item){return sum+item.percent;},0)/5);
 
         document.getElementById('progress-stage-text').textContent = state.umrahCompleted
           ? tr.completedProgress
@@ -4598,6 +4655,7 @@
           }
         }
 
+        renderStageMeters(meterData);
         document.getElementById('footer-agency-text').innerHTML = '<strong>Alliance Travel</strong> <span>' + (state.lang === 'ar' ? '· رفيقكم إلى بيت الله، نرافق رحلتكم لتكون عمرةً مطمئنة تبقى في القلب.' : state.lang === 'fr' ? '· Votre compagnon vers la Maison sacrée, pour une Omra sereine et inoubliable.' : '· Your companion to the Sacred House, for a peaceful and unforgettable Umrah.') + '</span>'; 
       }
 
