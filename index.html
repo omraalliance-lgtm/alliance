@@ -6872,17 +6872,27 @@
       function assistantAnswerSingle(q) {
         var item=assistantMatch(q), lang=state.lang, answer;
         var follow=assistantNormalize(q), last=assistantHistory[assistantHistory.length-1];
-        if(last && /^(وضح|زيد وضح|اشرح|فصل|بسّط|بسط|اختصر|علاش|علاه|لماذا|كيفاش|كيف|زيد|زيدلي شرح|زيد فسر|فسرلي|فهمني اكثر|ما فهمتش|مفهمتش|عاود شرح|بالتفصيل|شرح اكثر|more|explain|simplify|pourquoi|explique|simplifier)$/.test(follow)) {
-          var prefix = /بسّط|بسط|اختصر|simplify|simplifier/.test(follow) ? (lang==='ar'?'الخلاصة: ':lang==='fr'?'En bref : ':'In short: ') : (lang==='ar'?'نزيد نوضح لك: ':lang==='fr'?'Voici une précision : ':'Here is a little more detail: ');
-          assistantAppend('<p>'+escapeHtml(prefix+last.answer)+'</p>'+(last.source?'<span class="assistant-source">'+escapeHtml(last.source)+'</span>':''),'bot');
+        var followMore=/^(وضح|زيد وضح|اشرح|فصل|علاش|علاه|لماذا|كيفاش|كيف|زيد|زيدلي شرح|زيد فسر|فسرلي|فهمني اكثر|ما فهمتش|مفهمتش|عاود شرح|بالتفصيل|شرح اكثر|more|explain|pourquoi|explique)$/.test(follow);
+        var followSimple=/^(بسّط|بسط|اختصر|simplify|simplifier)$/.test(follow);
+        if(last && (followMore||followSimple)){
+          if(!last.item){
+            assistantAppend('<p>'+escapeHtml(lang==='ar'?'ما عنديش جواب سابق موثوق نزيد نفصّله. اكتب السؤال بطريقة أخرى أو حدّد المرحلة.':lang==='fr'?'Je n’ai pas de réponse précédente fiable à détailler.':'There is no reliable previous answer to expand. Please rephrase the question.')+'</p>','bot');
+          } else if(followSimple){
+            var shortAnswer=last.answer.split(/[.!؟؛]/).filter(Boolean).slice(0,2).join('، ');
+            assistantAppend('<p>'+escapeHtml((lang==='ar'?'الخلاصة: ':lang==='fr'?'En bref : ':'In short: ')+(shortAnswer||last.answer))+'</p>','bot');
+          } else {
+            assistantAppend((lang==='ar'?'<p>نزيد نفصّلهالك على نفس السؤال:</p>':lang==='fr'?'<p>Voici plus de détails sur la même question :</p>':'<p>Here are more details on the same question:</p>')+assistantDetailed(last.item),'bot');
+          }
           return;
         }
         if(item){
           answer=item[lang]||item.ar;
-          assistantAppend('<p>'+escapeHtml(answer)+'</p><span class="assistant-source"><strong>'+escapeHtml(assistantText('source'))+':</strong> '+escapeHtml(item.source)+'</span><div class="assistant-actions"><button type="button" data-assistant-action="more">'+escapeHtml(assistantText('more'))+'</button><button type="button" data-assistant-action="simple">'+escapeHtml(assistantText('simple'))+'</button><button type="button" data-assistant-stage="'+item.stage+'">'+escapeHtml(assistantText('stage'))+'</button></div>','bot');
+          var historyIndex=assistantHistory.length;
           assistantHistory.push({q:q,answer:answer,source:item.source,stage:item.stage,item:item});
+          assistantAppend('<p>'+escapeHtml(answer)+'</p><span class="assistant-source"><strong>'+escapeHtml(assistantText('source'))+':</strong> '+escapeHtml(item.source)+'</span><div class="assistant-actions"><button type="button" data-assistant-action="more" data-assistant-history="'+historyIndex+'">'+escapeHtml(assistantText('more'))+'</button><button type="button" data-assistant-action="simple" data-assistant-history="'+historyIndex+'">'+escapeHtml(assistantText('simple'))+'</button><button type="button" data-assistant-stage="'+item.stage+'">'+escapeHtml(assistantText('stage'))+'</button></div>','bot');
         } else {
-          assistantAppend('<p>'+escapeHtml(assistantText('unknown'))+'</p>','bot'); assistantHistory.push({q:q,answer:assistantText('unknown')});
+          var unknown=assistantText('unknown');
+          assistantAppend('<p>'+escapeHtml(unknown)+'</p>','bot'); assistantHistory.push({q:q,answer:unknown,item:null});
         }
       }
       function assistantSplitIntents(question) {
@@ -6964,7 +6974,7 @@
       document.getElementById('assistant-backdrop').addEventListener('click',assistantClose);
       document.getElementById('assistant-form').addEventListener('submit',function(e){e.preventDefault();var input=document.getElementById('assistant-input'),q=input.value.trim();if(!q)return;assistantAppend(escapeHtml(q),'user');input.value='';assistantAnswer(q);});
       document.getElementById('assistant-quick').addEventListener('click',function(e){var b=e.target.closest('button[data-question]');if(!b)return;var q=b.getAttribute('data-question');assistantAppend(escapeHtml(q),'user');assistantAnswer(q);});
-      document.getElementById('assistant-messages').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var stage=Number(b.getAttribute('data-assistant-stage'));if(stage>=1&&stage<=5){assistantClose();goToStage(stage);return;}var last=assistantHistory[assistantHistory.length-1];if(!last)return;if(b.getAttribute('data-assistant-action')==='simple'){var shortAnswer=last.answer.split(/[.!؟؛]/).filter(Boolean).slice(0,2).join('، ');assistantAppend('<p>'+(state.lang==='ar'?'باختصار: ':state.lang==='fr'?'En bref : ':'In short: ')+escapeHtml(shortAnswer||last.answer)+'</p>','bot');}else if(b.getAttribute('data-assistant-action')==='more'){assistantAppend(assistantDetailed(last.item),'bot');}});
+      document.getElementById('assistant-messages').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var stage=Number(b.getAttribute('data-assistant-stage'));if(stage>=1&&stage<=5){assistantClose();goToStage(stage);return;}var action=b.getAttribute('data-assistant-action');if(!action)return;var index=Number(b.getAttribute('data-assistant-history'));var target=Number.isInteger(index)&&index>=0?assistantHistory[index]:assistantHistory[assistantHistory.length-1];if(!target)return;if(action==='simple'){var shortAnswer=target.answer.split(/[.!؟؛]/).filter(Boolean).slice(0,2).join('، ');assistantAppend('<p>'+(state.lang==='ar'?'باختصار: ':state.lang==='fr'?'En bref : ':'In short: ')+escapeHtml(shortAnswer||target.answer)+'</p>','bot');}else if(action==='more'){assistantAppend(target.item?assistantDetailed(target.item):'<p>'+escapeHtml(state.lang==='ar'?'ما نقدرش نفصّل إجابة غير متوفرة.':'There is no answer to expand.')+'</p>','bot');}});
       document.addEventListener('keydown',function(e){if(e.key==='Escape')assistantClose();});
 
       /* Global Header, Language, Stepper & Modal Listeners */
