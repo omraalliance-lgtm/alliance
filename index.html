@@ -3040,6 +3040,33 @@
     .prep-gender-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px;color:var(--text-primary)}
     .prep-gender-heading strong{font-size:1rem}.prep-gender-heading span{font-size:.76rem;color:var(--text-secondary)}
     .prep-gender-options{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+    .prep-gender-option{flex-direction:column;justify-content:center;gap:7px;min-height:176px;padding:10px 12px;position:relative}
+    .prep-gender-illustration{display:block;width:100%;height:112px;overflow:hidden;border-radius:11px;background:linear-gradient(160deg,#edf3f6,#e5f0e9)}
+    .prep-gender-illustration .prep-character-scene{height:112px;min-height:112px;border-radius:10px}
+    .prep-gender-illustration .prep-character-art{height:112px;min-height:112px}
+    .prep-gender-label{font-weight:850;font-size:.94rem}
+    .prep-gender-option .prep-gender-check{position:absolute;inset-block-start:10px;inset-inline-end:10px;width:22px;height:22px;border-radius:50%;background:#dff7e7;text-align:center;line-height:22px}
+    .prep-character-scene.prep-view-man .prep-woman,.prep-character-scene.prep-view-woman .prep-man{display:none}
+    .prep-character-scene.prep-view-man .prep-man{animation:prepWalkBody 2.4s ease-in-out infinite}
+    .prep-character-scene.prep-view-woman .prep-woman{animation:prepWalkBody 2.8s ease-in-out infinite}
+    .prep-man-feet{transform-box:fill-box;transform-origin:50% 0%;animation:prepWalkLegs 1.2s ease-in-out infinite}
+    .prep-man-head{animation:prepHeadBalance 1.2s ease-in-out infinite}
+    .prep-hair{animation:prepHairFlow 1.2s ease-in-out infinite}
+    .prep-ihram-wrap{animation:prepWrapFlow 1.2s ease-in-out infinite}
+    .prep-cloth-edge{animation:prepHem 1.2s ease-in-out infinite}
+    .prep-cloth-highlight{animation:prepShine 3.4s ease-in-out infinite}
+    .prep-abaya-cloth{animation:prepAbayaFlow 1.35s ease-in-out infinite}
+    .prep-abaya-hem{animation:prepHem 1.35s ease-in-out infinite reverse}
+    .prep-woman-body{transform-box:fill-box;transform-origin:50% 0%;animation:prepWalkBody 2.8s ease-in-out infinite}
+    .prep-gender-illustration .prep-character-scene{background:transparent}
+    html.dark .prep-gender-illustration{background:linear-gradient(160deg,#142d40,#173a37)}
+    @keyframes prepWalkBody{0%,100%{translate:0 0;rotate:-.35deg}50%{translate:0 -2.8px;rotate:.45deg}}
+    @keyframes prepWalkLegs{0%,100%{rotate:-1.4deg}50%{rotate:1.4deg}}
+    @keyframes prepHeadBalance{0%,100%{rotate:1.5deg}50%{rotate:-1.5deg}}
+    @keyframes prepHairFlow{0%,100%{rotate:-5deg;translate:-1px 0}50%{rotate:7deg;translate:2px -1px}}
+    @keyframes prepWrapFlow{0%,100%{rotate:-1deg;scale:1 1}50%{rotate:1.2deg;scale:1.012 1}}
+    @keyframes prepShine{0%,15%{opacity:0;translate:-42px 0}55%{opacity:.85}85%,100%{opacity:0;translate:42px 0}}
+    @keyframes prepAbayaFlow{0%,100%{rotate:-.9deg;scale:1 1}50%{rotate:1deg;scale:1.018 1}}
     .prep-gender-option{display:flex;align-items:center;gap:10px;min-height:66px;padding:12px 15px;border:1px solid rgba(103,129,152,.25);border-radius:15px;background:var(--bg-surface);color:var(--text-primary);font:inherit;font-weight:800;cursor:pointer;transition:transform .25s ease,border-color .25s ease,background .25s ease,box-shadow .25s ease}
     .prep-gender-option:hover{transform:translateY(-2px);border-color:#678198;box-shadow:0 8px 20px rgba(0,44,81,.08)}
     .prep-gender-option.is-selected{border:2px solid #678198;background:linear-gradient(135deg,rgba(156,231,176,.2),rgba(103,129,152,.1));box-shadow:0 8px 22px rgba(0,44,81,.09)}
