@@ -2,7 +2,7 @@
 
 آخر تحديث توثيقي: 2027-01-02  
 الفرع الأساسي: `main`  
-آخر commit تم التحقق منه: `f4a70de040b72749c66cd539e5f753929c0b6d32`
+آخر commit تم التحقق منه: `26ea9a073fe6f0e765806b79ccaa0950e23b9edb`
 
 ## ما تم إنجازه والتحقق منه في المستودع
 
@@ -18,12 +18,12 @@
 
 Commit: `f4a70de040b72749c66cd539e5f753929c0b6d32`
 
-- Alliance Travel validation — **success**، run #52.
-- GitHub Pages build and deployment — **success**، run #203.
+- Alliance Travel validation — **success**، run #57.
+- GitHub Pages build and deployment — **success**، run #208.
 
 روابط النتائج:
-- [اختبار التحقق #52](https://github.com/omraalliance-lgtm/alliance/actions/runs/53314575717)
-- [نشر GitHub Pages #203](https://github.com/omraalliance-lgtm/alliance/actions/runs/53314574451)
+- [اختبار التحقق #52](https://github.com/omraalliance-lgtm/alliance/actions/runs/53315230042)
+- [نشر GitHub Pages #203](https://github.com/omraalliance-lgtm/alliance/actions/runs/53315228702)
 - [كل عمليات Actions](https://github.com/omraalliance-lgtm/alliance/actions)
 
 نجاح هذه العمليات يثبت نجاح الاختبار الآلي والبناء/النشر لهذا الـ commit، لكنه لا يثبت أن كل تفاعل اختُبر على متصفح أو هاتف حقيقي.
