@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'alliance-travel-offline-v7';
+const CACHE_NAME = 'alliance-travel-offline-v8';
 const CORE_FILES = ['index.html', 'manifest.webmanifest', 'icon.svg', 'apple-touch-icon.png'];
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -24,7 +24,7 @@ self.addEventListener('message', event => {
       try {
         const u = new URL(value, self.location.href);
         return u.origin === self.location.origin ||
-          (u.protocol === 'https:' && u.hostname === 'commons.wikimedia.org');
+          (u.protocol === 'https:' && (u.hostname === 'commons.wikimedia.org' || u.hostname === 'upload.wikimedia.org'));
       } catch (_) { return false; }
     });
     let cached = 0;
@@ -49,9 +49,9 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== 'GET') return;
-  // Intercept only the approved external host used by the five stage photos.
+  // Intercept only the approved Wikimedia hosts used by the ritual and preparation photos.
   if (url.origin !== self.location.origin) {
-    if (url.protocol !== 'https:' || url.hostname !== 'commons.wikimedia.org' || request.destination !== 'image') return;
+    if (url.protocol !== 'https:' || (url.hostname !== 'commons.wikimedia.org' && url.hostname !== 'upload.wikimedia.org') || request.destination !== 'image') return;
     event.respondWith((async () => {
       const cached = await caches.match(request);
       if (cached) return cached;
