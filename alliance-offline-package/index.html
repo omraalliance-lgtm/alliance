@@ -3040,6 +3040,33 @@
     .prep-gender-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px;color:var(--text-primary)}
     .prep-gender-heading strong{font-size:1rem}.prep-gender-heading span{font-size:.76rem;color:var(--text-secondary)}
     .prep-gender-options{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+    .prep-gender-option{flex-direction:column;justify-content:center;gap:7px;min-height:176px;padding:10px 12px;position:relative}
+    .prep-gender-illustration{display:block;width:100%;height:112px;overflow:hidden;border-radius:11px;background:linear-gradient(160deg,#edf3f6,#e5f0e9)}
+    .prep-gender-illustration .prep-character-scene{height:112px;min-height:112px;border-radius:10px}
+    .prep-gender-illustration .prep-character-art{height:112px;min-height:112px}
+    .prep-gender-label{font-weight:850;font-size:.94rem}
+    .prep-gender-option .prep-gender-check{position:absolute;inset-block-start:10px;inset-inline-end:10px;width:22px;height:22px;border-radius:50%;background:#dff7e7;text-align:center;line-height:22px}
+    .prep-character-scene.prep-view-man .prep-woman,.prep-character-scene.prep-view-woman .prep-man{display:none}
+    .prep-character-scene.prep-view-man .prep-man{animation:prepWalkBody 2.4s ease-in-out infinite}
+    .prep-character-scene.prep-view-woman .prep-woman{animation:prepWalkBody 2.8s ease-in-out infinite}
+    .prep-man-feet{transform-box:fill-box;transform-origin:50% 0%;animation:prepWalkLegs 1.2s ease-in-out infinite}
+    .prep-man-head{animation:prepHeadBalance 1.2s ease-in-out infinite}
+    .prep-hair{animation:prepHairFlow 1.2s ease-in-out infinite}
+    .prep-ihram-wrap{animation:prepWrapFlow 1.2s ease-in-out infinite}
+    .prep-cloth-edge{animation:prepHem 1.2s ease-in-out infinite}
+    .prep-cloth-highlight{animation:prepShine 3.4s ease-in-out infinite}
+    .prep-abaya-cloth{animation:prepAbayaFlow 1.35s ease-in-out infinite}
+    .prep-abaya-hem{animation:prepHem 1.35s ease-in-out infinite reverse}
+    .prep-woman-body{transform-box:fill-box;transform-origin:50% 0%;animation:prepWalkBody 2.8s ease-in-out infinite}
+    .prep-gender-illustration .prep-character-scene{background:transparent}
+    html.dark .prep-gender-illustration{background:linear-gradient(160deg,#142d40,#173a37)}
+    @keyframes prepWalkBody{0%,100%{translate:0 0;rotate:-.35deg}50%{translate:0 -2.8px;rotate:.45deg}}
+    @keyframes prepWalkLegs{0%,100%{rotate:-1.4deg}50%{rotate:1.4deg}}
+    @keyframes prepHeadBalance{0%,100%{rotate:1.5deg}50%{rotate:-1.5deg}}
+    @keyframes prepHairFlow{0%,100%{rotate:-5deg;translate:-1px 0}50%{rotate:7deg;translate:2px -1px}}
+    @keyframes prepWrapFlow{0%,100%{rotate:-1deg;scale:1 1}50%{rotate:1.2deg;scale:1.012 1}}
+    @keyframes prepShine{0%,15%{opacity:0;translate:-42px 0}55%{opacity:.85}85%,100%{opacity:0;translate:42px 0}}
+    @keyframes prepAbayaFlow{0%,100%{rotate:-.9deg;scale:1 1}50%{rotate:1deg;scale:1.018 1}}
     .prep-gender-option{display:flex;align-items:center;gap:10px;min-height:66px;padding:12px 15px;border:1px solid rgba(103,129,152,.25);border-radius:15px;background:var(--bg-surface);color:var(--text-primary);font:inherit;font-weight:800;cursor:pointer;transition:transform .25s ease,border-color .25s ease,background .25s ease,box-shadow .25s ease}
     .prep-gender-option:hover{transform:translateY(-2px);border-color:#678198;box-shadow:0 8px 20px rgba(0,44,81,.08)}
     .prep-gender-option.is-selected{border:2px solid #678198;background:linear-gradient(135deg,rgba(156,231,176,.2),rgba(103,129,152,.1));box-shadow:0 8px 22px rgba(0,44,81,.09)}
@@ -3078,7 +3105,6 @@
     .prep-abaya-cloth{transform-box:fill-box;transform-origin:50% 0%;animation:prepAbayaFlow 3.1s ease-in-out infinite}
     .prep-abaya-hem{transform-box:fill-box;transform-origin:50% 0%;animation:prepHem 3.1s ease-in-out infinite reverse}
     .prep-abaya-fold{animation:prepFoldGlow 3.8s ease-in-out infinite}
-    .prep-scene-glint{animation:prepGlint 3.5s ease-in-out infinite}
     @keyframes prepBodySway{0%,100%{translate:0 0;rotate:-.5deg}50%{translate:0 -2px;rotate:.6deg}}
     @keyframes prepHeadBalance{0%,100%{rotate:1deg}50%{rotate:-1deg}}
     @keyframes prepHairFlow{0%,100%{rotate:-4deg;translate:0 0}50%{rotate:5deg;translate:2px -1px}}
@@ -3089,7 +3115,6 @@
     @keyframes prepShine{0%,20%{opacity:0;translate:-35px 0}55%{opacity:.75}80%,100%{opacity:0;translate:35px 0}}
     @keyframes prepAbayaFlow{0%,100%{rotate:-.6deg;scale:1 1}50%{rotate:.7deg;scale:1.012 1}}
     @keyframes prepFoldGlow{0%,100%{opacity:.2}50%{opacity:.5}}
-    @keyframes prepGlint{0%,100%{opacity:.25}50%{opacity:.9}}
     html.dark .prep-image-slot{background:linear-gradient(145deg,#142d40 0%,#173a37 55%,#0d2234 100%);border-color:rgba(204,214,222,.2);box-shadow:0 12px 32px rgba(0,0,0,.18)}
     @media(max-width:820px){.prep-image-slot{min-height:190px;aspect-ratio:16/9;padding:5px;border-radius:16px}.prep-character-scene,.prep-character-art{min-height:180px}}
     @media(prefers-reduced-motion:reduce){.prep-person,.prep-man-head,.prep-hair,.prep-man-arms,.prep-man-feet,.prep-ihram-wrap,.prep-cloth-edge,.prep-cloth-highlight,.prep-abaya-cloth,.prep-abaya-hem,.prep-abaya-fold,.prep-scene-glint{animation:none!important}}
@@ -5000,26 +5025,26 @@
       }
 
 
-      function prepCharactersVisual(scene){
+      function prepCharactersVisual(scene, requestedGender){
         var uid = 'prep-' + scene;
-        var genderView = state.prepGender || 'none';
+        var genderView = requestedGender || state.prepGender || 'none';
         var sceneLabel = genderView === 'man' ? 'رجل بلباس الإحرام في مشهد توضيحي متحرك' : genderView === 'woman' ? 'امرأة بلباس ساتر في مشهد توضيحي متحرك' : 'رسم توضيحي يظهر بعد اختيار رجل أو امرأة';
         return `<div class="prep-character-scene prep-view-${genderView}" role="img" aria-label="${escapeHtml(sceneLabel)}">
-          <svg viewBox="0 0 760 340" class="prep-character-art" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <svg viewBox="${genderView === 'man' ? '-50 0 560 340' : genderView === 'woman' ? '225 0 560 340' : '0 0 760 340'}" class="prep-character-art" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <defs>
               <linearGradient id="${uid}-cloth" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#edf3f5"/><stop offset="1" stop-color="#c7d5de"/></linearGradient>
               <linearGradient id="${uid}-blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#678198"/><stop offset="1" stop-color="#002C51"/></linearGradient>
               <linearGradient id="${uid}-skin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e2b18d"/><stop offset="1" stop-color="#a96e4b"/></linearGradient>
               <linearGradient id="${uid}-shine" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
             </defs>
-            <ellipse cx="370" cy="315" rx="275" ry="14" fill="#678198" opacity=".16"/>
+            <ellipse cx="370" cy="324" rx="92" ry="7" fill="#678198" opacity=".18"/>
             <g class="prep-person prep-man" transform="translate(230 12)">
               <g class="prep-man-head"><ellipse cx="0" cy="40" rx="24" ry="29" fill="url(#${uid}-skin)"/>
                 <path class="prep-hair" d="M-23 31 Q-21 7 -2 9 Q19 5 25 28 L18 26 Q8 17 -5 23 L-18 37Z" fill="#253747"/>
                 <path d="M-15 43 Q-8 48 0 46 Q9 48 16 42" fill="none" stroke="#754c39" stroke-width="1.5" stroke-linecap="round"/>
               </g>
               <g class="prep-man-arms">
-                <path d="M-28 78 Q-52 78 -60 111 L-54 164 Q-51 177 -39 178 L-30 132 L-17 111Z M28 78 Q52 78 60 111 L54 164 Q51 177 39 178 L30 132 L17 111Z" fill="url(#${uid}-skin)"/>
+                <path d="M-28 76 Q-52 66 -65 94 Q-75 113 -67 141 Q-64 157 -52 165 Q-40 170 -35 155 L-31 128 Q-26 113 -17 105Z M28 76 Q52 66 65 94 Q75 113 67 141 Q64 157 52 165 Q40 170 35 155 L31 128 Q26 113 17 105Z" fill="url(#${uid}-skin)"/><path d="M-55 105 Q-47 92 -34 99 M55 105 Q47 92 34 99" fill="none" stroke="#8e5b42" stroke-width="2.4" opacity=".45"/>
                 <path d="M-57 162 Q-63 177 -54 194 L-44 194 L-39 177 M57 162 Q63 177 54 194 L44 194 L39 177" fill="url(#${uid}-skin)"/>
               </g>
               <path class="prep-man-torso" d="M-27 68 Q0 57 27 68 L43 110 L26 145 L-26 145 L-43 110Z" fill="url(#${uid}-skin)"/>
@@ -5028,7 +5053,7 @@
               <path class="prep-ihram-top-fold" d="M-34 77 Q-18 105 0 125 Q18 105 34 77" fill="none" stroke="#a7b8c3" stroke-width="2" opacity=".75"/>
               <g class="prep-ihram-wrap">
                 <path d="M-43 119 Q0 135 43 119 L39 274 Q0 290 -39 274Z" fill="url(#${uid}-cloth)" stroke="#aebec8" stroke-width="2"/>
-                <path d="M-38 145 Q0 160 39 145 M-38 155 Q0 170 39 155 M-37 166 Q0 181 38 166" fill="none" stroke="#9babba" stroke-width="2" opacity=".6"/>
+                <path d="M-38 145 Q0 160 39 145 M-38 155 Q0 170 39 155 M-37 166 Q0 181 38 166" fill="none" stroke="#9babba" stroke-width="2" opacity=".6"/><path d="M-31 184l5 5 5-5 5 5 M16 184l5 5 5-5 5 5 M-31 205l5 5 5-5 5 5 M16 205l5 5 5-5 5 5" fill="none" stroke="#9babba" stroke-width="1.3" opacity=".45"/>
                 <path class="prep-cloth-edge" d="M-39 273 Q0 288 39 273" fill="none" stroke="#9babba" stroke-width="3"/>
                 <path class="prep-cloth-highlight" d="M-22 130 Q-5 188 -18 258" fill="none" stroke="url(#${uid}-shine)" stroke-width="9" opacity=".7"/>
               </g>
@@ -5045,13 +5070,12 @@
               <g class="prep-woman-body">
                 <path class="prep-abaya-cloth" d="M-34 88 Q0 75 34 88 L78 292 Q0 313 -78 292Z" fill="url(#${uid}-blue)" stroke="#9babba" stroke-width="2"/>
                 <path d="M-29 103 Q-12 119 0 103 Q12 119 29 103" fill="none" stroke="#b0eec2" stroke-width="2" opacity=".85"/>
-                <path class="prep-abaya-fold" d="M-25 115 Q-8 180 -31 282 M25 115 Q8 180 31 282" fill="none" stroke="#b0eec2" stroke-width="2" opacity=".26"/>
+                <path class="prep-abaya-fold" d="M-25 115 Q-8 180 -31 282 M25 115 Q8 180 31 282" fill="none" stroke="#b0eec2" stroke-width="2" opacity=".26"/><path d="M-47 222q8 -9 16 0q-8 9 -16 0 M31 222q8 -9 16 0q-8 9 -16 0 M-39 244q8 -9 16 0q-8 9 -16 0 M23 244q8 -9 16 0q-8 9 -16 0" fill="none" stroke="#b0eec2" stroke-width="1.6" opacity=".42"/><path d="M-66 282 Q0 298 66 282" fill="none" stroke="#9CE7B0" stroke-width="2" opacity=".6"/>
                 <path d="M-29 110 Q-47 132 -53 184 L-39 192 L-17 139 M29 110 Q47 132 53 184 L39 192 L17 139" fill="url(#${uid}-blue)" stroke="#9babba" stroke-width="1.5"/>
                 <path class="prep-abaya-hem" d="M-78 292 Q0 310 78 292 L83 307 Q0 328 -83 307Z" fill="#002C51"/>
                 <path d="M-9 307 L-11 318 M9 307 L11 318" stroke="#b88967" stroke-width="6" stroke-linecap="round"/>
               </g>
             </g>
-            <g class="prep-scene-glint" fill="none" stroke="#9CE7B0" stroke-width="3" stroke-linecap="round"><path d="M100 78l8 -8m-4 18l12 -2"/><path d="M650 112l8 -8m-4 18l12 -2"/></g>
           </svg>
         </div>`;
       }
@@ -5089,8 +5113,8 @@
               '<div class="prep-gender-picker" aria-label="' + escapeHtml(prepGenderText.title) + '">' +
                 '<div class="prep-gender-heading"><strong>' + escapeHtml(prepGenderText.title) + '</strong><span>' + escapeHtml(prepGenderText.hint) + '</span></div>' +
                 '<div class="prep-gender-options">' +
-                  '<button type="button" class="prep-gender-option ' + (state.prepGender === 'man' ? 'is-selected' : '') + '" data-prep-gender="man" aria-pressed="' + (state.prepGender === 'man' ? 'true' : 'false') + '"><span class="prep-gender-symbol" aria-hidden="true">♂</span><span>' + escapeHtml(prepGenderText.man) + '</span><span class="prep-gender-check" aria-hidden="true">✓</span></button>' +
-                  '<button type="button" class="prep-gender-option ' + (state.prepGender === 'woman' ? 'is-selected' : '') + '" data-prep-gender="woman" aria-pressed="' + (state.prepGender === 'woman' ? 'true' : 'false') + '"><span class="prep-gender-symbol" aria-hidden="true">♀</span><span>' + escapeHtml(prepGenderText.woman) + '</span><span class="prep-gender-check" aria-hidden="true">✓</span></button>' +
+                  '<button type="button" class="prep-gender-option ' + (state.prepGender === 'man' ? 'is-selected' : '') + '" data-prep-gender="man" aria-pressed="' + (state.prepGender === 'man' ? 'true' : 'false') + '"><span class="prep-gender-illustration">' + prepCharactersVisual('choice-man', 'man') + '</span><span class="prep-gender-label">' + escapeHtml(prepGenderText.man) + '</span><span class="prep-gender-check" aria-hidden="true">✓</span></button>' +
+                  '<button type="button" class="prep-gender-option ' + (state.prepGender === 'woman' ? 'is-selected' : '') + '" data-prep-gender="woman" aria-pressed="' + (state.prepGender === 'woman' ? 'true' : 'false') + '"><span class="prep-gender-illustration">' + prepCharactersVisual('choice-woman', 'woman') + '</span><span class="prep-gender-label">' + escapeHtml(prepGenderText.woman) + '</span><span class="prep-gender-check" aria-hidden="true">✓</span></button>' +
                 '</div>' +
                 (state.prepGender ? '<div class="prep-gender-rulings"><h4>' + escapeHtml(state.prepGender === 'man' ? prepGenderText.manTitle : prepGenderText.womanTitle) + '</h4><p>' + escapeHtml(state.prepGender === 'man' ? prepGenderText.manBody : prepGenderText.womanBody) + '</p><h4>' + escapeHtml(prepGenderText.common) + '</h4><p>' + escapeHtml(prepGenderText.commonBody) + '</p></div>' : '') +
               '</div>' +
