@@ -2288,6 +2288,97 @@
       .assistant-launcher#assistant-launcher,.assistant-launcher#assistant-launcher:before,
       .assistant-launcher#assistant-launcher:after,.assistant-launcher#assistant-launcher .assistant-buddy-face{animation:none!important}
     }
+
+    /* Alliance Travel visual system refresh: mobile-first, calm spacing, RTL */
+    @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800;900&display=swap');
+    :root{
+      --bg-canvas:#F3F7F5;--bg-surface:#FFFFFF;--bg-subtle:#E8EFF1;
+      --bg-highlight:#E5F5EB;--bg-gold-soft:#EAF4EF;
+      --text-primary:#002C51;--text-secondary:#456176;--text-muted:#678198;
+      --accent-emerald:#002C51;--accent-emerald-hover:#16496F;--accent-emerald-text:#FFFFFF;
+      --accent-gold:#9CE7B0;--accent-gold-strong:#367B5A;
+      --border-hairline:#CCD6DE;--border-strong:#9BABBA;
+      --font-ui:'Tajawal',Tahoma,Arial,sans-serif;
+      --radius-lg:24px;--radius-md:18px;--radius-sm:12px;
+      --shadow-card:0 10px 30px rgba(0,44,81,.07);
+    }
+    html[dir="rtl"] body{direction:rtl;text-align:right}
+    body{background:radial-gradient(ellipse at 90% 0%,rgba(156,231,176,.22),transparent 34%),var(--bg-canvas);font-family:var(--font-ui);line-height:1.75}
+    .topbar{background:rgba(255,255,255,.92);border-bottom:1px solid #CCD6DE;box-shadow:0 4px 18px rgba(0,44,81,.04)}
+    .topbar-inner{min-height:64px;height:auto;padding:8px 16px;gap:12px}
+    .brand-title{font-size:1.12rem;font-weight:900;letter-spacing:-.3px}
+    .progress-strip{padding:14px 16px 16px;background:rgba(255,255,255,.88)}
+    .progress-container{max-width:1120px}
+    .stepper-nav{gap:8px}
+    .step-tab{border-radius:14px;min-height:48px;padding:8px 10px;font-family:inherit}
+    main{padding:24px 18px 44px}
+    .stage-panel{animation:alliancePageIn .42s cubic-bezier(.2,.75,.25,1) both}
+    @keyframes alliancePageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    .stage-header{align-items:flex-start!important;gap:14px!important;margin:4px 0 22px!important;padding:0 0 16px!important;border-bottom:1px solid var(--border-hairline)}
+    .stage-kicker{font-size:.82rem!important;font-weight:700;color:var(--accent-gold-strong)!important;margin-bottom:5px}
+    .stage-title{font-size:clamp(1.75rem,5vw,2.35rem)!important;line-height:1.25!important;font-weight:900!important;letter-spacing:-.6px;margin:0!important;color:var(--text-primary)}
+    .card,.upgrade-card,.modal-card,.stage-card,.info-card{
+      border-radius:var(--radius-lg)!important;border:1px solid rgba(155,171,186,.48)!important;
+      background:var(--bg-surface);box-shadow:var(--shadow-card)!important;
+    }
+    .card{padding:clamp(18px,3vw,26px)!important;margin-bottom:16px}
+    .card-title{font-size:1.25rem!important;font-weight:900!important;line-height:1.35;margin:0 0 5px!important}
+    .card-subtitle{font-size:.94rem!important;color:var(--text-muted)!important;margin:0 0 18px!important}
+    .stage-grid,.upgrade-grid{gap:18px!important}
+    .btn-primary,.btn-next-stage,.upgrade-btn{
+      border-radius:16px!important;min-height:52px;font-family:inherit;font-weight:800;
+      box-shadow:0 8px 18px rgba(0,44,81,.13);transition:transform .22s ease,box-shadow .22s ease,background .22s ease;
+    }
+    .btn-primary:hover:not(:disabled),.btn-next-stage:hover:not(:disabled),.upgrade-btn:hover:not(:disabled){
+      transform:translateY(-2px);box-shadow:0 12px 24px rgba(0,44,81,.18)
+    }
+    .btn-secondary,.btn-header,.btn-mistakes,.step-tab,.upgrade-check,.check-row{
+      border-radius:14px!important;font-family:inherit
+    }
+    input,textarea,select{font-family:inherit!important;border-radius:14px!important}
+    .dua-block,.assistant-notice,.game-hud{border-radius:18px!important}
+    .divider{margin:22px 0!important}
+    .stage-grid>*{min-width:0}
+    .assistant-panel{border-radius:26px!important;border-color:#CCD6DE!important;box-shadow:0 24px 70px rgba(0,25,48,.24)!important}
+    .assistant-head{padding:16px 18px!important}
+    .assistant-form{padding:12px!important}
+    .assistant-launcher#assistant-launcher{
+      top:max(10px,env(safe-area-inset-top))!important;right:12px!important;
+      min-width:0!important;width:auto!important;height:44px!important;min-height:44px!important;
+      padding:5px 13px 5px 7px!important;gap:7px!important;border-radius:999px!important;
+      box-shadow:0 8px 24px rgba(0,44,81,.2)!important;z-index:130!important;
+      animation:assistantTopFloat 4s ease-in-out infinite!important
+    }
+    .assistant-launcher#assistant-launcher .assistant-buddy{width:32px!important;height:32px!important;flex-basis:32px!important}
+    .assistant-launcher#assistant-launcher #assistant-launch-label{display:block!important;font-size:.86rem!important;line-height:1!important;white-space:nowrap}
+    .assistant-launcher#assistant-launcher #assistant-launch-label:after{display:none!important;content:none!important}
+    .assistant-launcher#assistant-launcher.is-launching{animation:assistantLaunchAway .42s cubic-bezier(.2,.8,.2,1) forwards!important;pointer-events:none}
+    @keyframes assistantTopFloat{0%,100%{translate:0 0}50%{translate:0 3px}}
+    @keyframes assistantLaunchAway{0%{transform:scale(1);opacity:1}45%{transform:scale(1.18);opacity:1}100%{transform:scale(.12);opacity:0}}
+    .assistant-panel.is-open{animation:assistantPanelIn .34s cubic-bezier(.2,.8,.2,1) both}
+    @keyframes assistantPanelIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+    /* Remove decorative emoji from controls and headings; keep real SVG iconography */
+    button,h1,h2,h3,h4,[role="button"]{font-family:var(--font-ui)}
+    @media(max-width:640px){
+      .topbar-inner{min-height:58px;padding:7px 10px;gap:7px}
+      .brand-title{font-size:.96rem!important}
+      .topbar-actions{gap:4px;flex-wrap:nowrap}
+      .btn-header{min-height:34px;padding:0 7px;font-size:.73rem}
+      .progress-strip{padding:10px 9px 12px}
+      .stepper-nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+      .step-tab{min-height:48px;padding:5px 2px!important;border-radius:12px!important;font-size:.69rem}
+      main{padding:18px 12px 34px}
+      .stage-header{margin-bottom:16px!important;padding-bottom:13px!important}
+      .stage-title{font-size:1.72rem!important}
+      .card{padding:17px!important;margin-bottom:13px}
+      .card-title{font-size:1.16rem!important}
+      .assistant-launcher#assistant-launcher{top:max(8px,env(safe-area-inset-top))!important;right:8px!important;height:40px!important;min-height:40px!important;padding:4px 10px 4px 5px!important}
+      .assistant-launcher#assistant-launcher .assistant-buddy{width:29px!important;height:29px!important;flex-basis:29px!important}
+      .assistant-launcher#assistant-launcher #assistant-launch-label{font-size:.78rem!important}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .stage-panel,.assistant-launcher#assistant-launcher,.assistant-launcher#assistant-launcher.is-launching,.assistant-panel.is-open{animation:none!important}
+    }
 </style>
 </head>
 <body>
@@ -6510,12 +6601,16 @@
       }
       function assistantOpen() {
         var panel=document.getElementById('assistant-panel'), launch=document.getElementById('assistant-launcher'), shade=document.getElementById('assistant-backdrop');
+        if(launch && !launch.classList.contains('is-launching')) {
+          launch.classList.add('is-launching');
+          window.setTimeout(function(){launch.style.visibility='hidden';},390);
+        }
         panel.classList.add('is-open'); if(shade)shade.classList.add('is-visible'); launch.setAttribute('aria-expanded','true');
         document.body.classList.add('assistant-is-open');
         if(!panel.getAttribute('data-started')){assistantAppend('<p>'+escapeHtml(assistantText('hello'))+'</p>','bot');panel.setAttribute('data-started','true');}
-        window.setTimeout(function(){document.getElementById('assistant-input').focus();},180);
+        window.setTimeout(function(){document.getElementById('assistant-input').focus();},220);
       }
-      function assistantClose(){var panel=document.getElementById('assistant-panel'),shade=document.getElementById('assistant-backdrop');panel.classList.remove('is-open');if(shade)shade.classList.remove('is-visible');document.getElementById('assistant-launcher').setAttribute('aria-expanded','false');document.body.classList.remove('assistant-is-open');}
+      function assistantClose(){var panel=document.getElementById('assistant-panel'),shade=document.getElementById('assistant-backdrop'),launch=document.getElementById('assistant-launcher');panel.classList.remove('is-open');if(shade)shade.classList.remove('is-visible');launch.classList.remove('is-launching');launch.style.visibility='';launch.setAttribute('aria-expanded','false');document.body.classList.remove('assistant-is-open');}
       function assistantLocalize(){
         var labels={ar:{launch:'اسأل مساعدي',sub:'رفيقك لفهم مناسك العمرة',notice:'إجابات تعليمية محلية دون إنترنت. إذا لم تتوفر معلومة موثقة، سأخبرك بذلك ولن أخمّن حكماً شرعياً.',placeholder:'اكتب سؤالك عن العمرة…',quick:['الراحة أثناء السعي','كيف أبدأ الطواف؟','أدعية الطواف']},fr:{launch:'Demander à Moussa‘idi',sub:'Votre guide pour comprendre la Omra',notice:'Réponses pédagogiques locales, hors ligne. Si une information vérifiée manque, je vous le dirai sans inventer de règle.',placeholder:'Posez votre question sur la Omra…',quick:['Repos pendant le Sa’i','Comment commencer le Tawaf ?','Invocations du Tawaf']},en:{launch:'Ask Musa‘idi',sub:'Your companion for learning Umrah',notice:'Offline educational answers. If verified information is unavailable, I will say so rather than guess a religious ruling.',placeholder:'Ask your Umrah question…',quick:['Rest during Sa’i','How do I start Tawaf?','Tawaf supplications']}};
         var x=labels[state.lang]||labels.ar; document.getElementById('assistant-title').textContent=state.lang==='ar'?'مساعدي':state.lang==='fr'?'Moussa‘idi':'Musa‘idi'; document.getElementById('assistant-launch-label').textContent=x.launch;document.getElementById('assistant-subtitle').textContent=x.sub;document.getElementById('assistant-notice').textContent=x.notice;document.getElementById('assistant-input').placeholder=x.placeholder;
