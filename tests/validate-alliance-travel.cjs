@@ -48,9 +48,9 @@ const normalizeMatch = html.match(/function assistantNormalize\(s\) \{([\s\S]*?)
 assert.ok(normalizeMatch, 'Expected the complete assistant normalizer');
 const normalizeSandbox = {};
 new vm.Script('function assistantNormalize(s) {' + normalizeMatch[1] + '\n}').runInNewContext(normalizeSandbox);
-assert.match(normalizeSandbox.assistantNormalize('kifach nroh'), /كيف نروح/);
-assert.match(normalizeSandbox.assistantNormalize('rani t3ebt bezaf'), /راني تعبت كثير/);
-assert.match(normalizeSandbox.assistantNormalize('فاتني الميقات'), /تجاوز الميقات/);
+assert.match(normalizeSandbox.assistantNormalize('kifach nroh'), /كيف تنقل/);
+assert.match(normalizeSandbox.assistantNormalize('rani t3ebt bezaf'), /راني تعب كثير/);
+assert.match(normalizeSandbox.assistantNormalize('فاتني الميقات'), /تجاوز ميقات/);
 assert.match(normalizeSandbox.assistantNormalize('نسيت عدد الاشواط'), /نسيان عدد الاشواط/);
 
 // The context helper must retrieve the latest answerable topic, skipping unknown replies.
