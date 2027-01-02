@@ -42,6 +42,8 @@ assert.ok((audioBlock.match(/\['/g) || []).length >= 30, 'Expected at least 30 a
 assert.match(html, /assistantBuildQuestionIndex/);
 assert.match(html, /function assistantNormalize/);
 assert.match(html, /function assistantFindContext/);
+assert.match(html, /function assistantQuestionIntent/);
+assert.match(html, /intentAdjustment/);
 
 // Exercise real local language normalization with representative Darija and Arabizi.
 const normalizeMatch = html.match(/function assistantNormalize\(s\) \{([\s\S]*?)\n      \}\n      function assistantTokens/);
@@ -69,6 +71,19 @@ assert.match(html, /ضياع المجموعة/);
 assert.match(html, /نسيان عدد الاشواط/);
 assert.match(html, /تجاوز الميقات/);
 assert.match(html, /تعب شديد/);
+
+// Distinguish the user's requested answer type to reduce near-topic false matches.
+const intentMatch = html.match(/function assistantQuestionIntent\(value\) \{[\s\S]*?\n      \}/);
+assert.ok(intentMatch, 'Expected question intent classifier');
+const intentSandbox = { assistantNormalize: value => String(value || '').toLowerCase() };
+new vm.Script(intentMatch[0] + '\nthis.questionIntent = assistantQuestionIntent;').runInNewContext(intentSandbox);
+assert.equal(intentSandbox.questionIntent('قداه من شوط في الطواف'), 'count');
+assert.equal(intentSandbox.questionIntent('وقتاش نبدا الطواف'), 'time');
+assert.equal(intentSandbox.questionIntent('وين نلقى زمزم'), 'place');
+assert.equal(intentSandbox.questionIntent('كيف نبدأ السعي'), 'method');
+assert.equal(intentSandbox.questionIntent('هل يجوز لي كذا'), 'ruling');
+assert.equal(intentSandbox.questionIntent('وش نقول في الطواف'), 'words');
+
 
 // Stage meters must be driven by the five real Umrah progress states.
 const meterFunction = (html.match(/function getStageMeterData\(\) \{([\s\S]*?)\n      \}/) || [])[1] || '';
