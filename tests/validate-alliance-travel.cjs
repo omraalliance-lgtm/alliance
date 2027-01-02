@@ -46,6 +46,8 @@ assert.match(html, /class="prep-journey"/);
 assert.equal((html.match(/class="prep-step /g) || []).length, 3, 'Stage 1 must have exactly three visual preparation accordions');
 assert.match(html, /name="prep-journey-step" open/);
 assert.match(html, /class="prep-image-slot"/);
+assert.match(html, /class="prep-step check-row /, 'Checklist rows must retain the existing syncStage1UI hook');
+assert.doesNotMatch(html.slice(html.indexOf('function renderStage1()'), html.indexOf('function buildKaabaSvg')), /renderStagePhoto\(1\)/, 'Remove the old generic stage illustration from this screen');
 assert.match(html, /\.stage-panel:has\(\.prep-journey\)/);
 assert.match(html, /function assistantQuestionIntent/);
 assert.match(html, /intentAdjustment/);
