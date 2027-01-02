@@ -6611,6 +6611,34 @@
         window.setTimeout(function(){document.getElementById('assistant-input').focus();},220);
       }
       function assistantClose(){var panel=document.getElementById('assistant-panel'),shade=document.getElementById('assistant-backdrop'),launch=document.getElementById('assistant-launcher');panel.classList.remove('is-open');if(shade)shade.classList.remove('is-visible');launch.classList.remove('is-launching');launch.style.visibility='';launch.setAttribute('aria-expanded','false');document.body.classList.remove('assistant-is-open');}
+      function removeDecorativeEmojiFromLabels(root){
+        if(!root)return;
+        var re=/\\p{Extended_Pictographic}(?:\\uFE0F|\\uFE0E)?(?:\\u200D\\p{Extended_Pictographic}(?:\\uFE0F|\\uFE0E)?)*|[\\u{1F1E6}-\\u{1F1FF}]{2}/gu;
+        var nodes=[];
+        if(root.nodeType===3)nodes=[root];
+        else if(root.querySelectorAll){
+          var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+          var node;while((node=walker.nextNode()))if(node.parentElement&&!node.parentElement.closest('svg,script,style,[aria-hidden="true"],.dua-arabic'))nodes.push(node);
+        }
+        nodes.forEach(function(n){
+          var p=n.parentElement;
+          if(!p||!p.closest('button,h1,h2,h3,h4,[role="button"]'))return;
+          var clean=n.nodeValue.replace(re,'').replace(/\\s{2,}/g,' ');
+          if(clean!==n.nodeValue)n.nodeValue=clean;
+        });
+      }
+      removeDecorativeEmojiFromLabels(document.body);
+      if(window.MutationObserver){
+        var labelCleaner=new MutationObserver(function(records){
+          records.forEach(function(record){
+            record.addedNodes&&record.addedNodes.forEach(function(node){
+              if(node.nodeType===1||node.nodeType===3)removeDecorativeEmojiFromLabels(node);
+            });
+          });
+        });
+        labelCleaner.observe(document.body,{childList:true,subtree:true});
+      }
+
       function assistantLocalize(){
         var labels={ar:{launch:'اسأل مساعدي',sub:'رفيقك لفهم مناسك العمرة',notice:'إجابات تعليمية محلية دون إنترنت. إذا لم تتوفر معلومة موثقة، سأخبرك بذلك ولن أخمّن حكماً شرعياً.',placeholder:'اكتب سؤالك عن العمرة…',quick:['الراحة أثناء السعي','كيف أبدأ الطواف؟','أدعية الطواف']},fr:{launch:'Demander à Moussa‘idi',sub:'Votre guide pour comprendre la Omra',notice:'Réponses pédagogiques locales, hors ligne. Si une information vérifiée manque, je vous le dirai sans inventer de règle.',placeholder:'Posez votre question sur la Omra…',quick:['Repos pendant le Sa’i','Comment commencer le Tawaf ?','Invocations du Tawaf']},en:{launch:'Ask Musa‘idi',sub:'Your companion for learning Umrah',notice:'Offline educational answers. If verified information is unavailable, I will say so rather than guess a religious ruling.',placeholder:'Ask your Umrah question…',quick:['Rest during Sa’i','How do I start Tawaf?','Tawaf supplications']}};
         var x=labels[state.lang]||labels.ar; document.getElementById('assistant-title').textContent=state.lang==='ar'?'مساعدي':state.lang==='fr'?'Moussa‘idi':'Musa‘idi'; document.getElementById('assistant-launch-label').textContent=x.launch;document.getElementById('assistant-subtitle').textContent=x.sub;document.getElementById('assistant-notice').textContent=x.notice;document.getElementById('assistant-input').placeholder=x.placeholder;
