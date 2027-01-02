@@ -3130,6 +3130,7 @@
       background:radial-gradient(ellipse at 48% 24%,#dff5e7 0%,#c4f1cf 23%,#9babba 57%,#678198 78%,#002c51 100%)!important;
       border-color:rgba(0,44,81,.22)!important
     }
+    .prep-gender-illustration{display:block!important}
     .prep-stage-photo{position:relative;width:100%;height:100%;min-height:400px;margin:0;overflow:hidden;border-radius:18px;background:linear-gradient(145deg,#002c51,#678198 58%,#9ce7b0);isolation:isolate}
     .prep-stage-photo:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,44,81,.03) 35%,rgba(0,44,81,.82) 100%);pointer-events:none}
     .prep-stage-photo img{display:block;width:100%;height:100%;min-height:400px;object-fit:cover;object-position:center;filter:saturate(.82) contrast(1.02)}
@@ -5090,13 +5091,13 @@
 
       function prepCharactersVisual(scene, requestedGender){
         var genderView = (requestedGender === 'man' || requestedGender === 'woman') ? requestedGender : (state.prepGender || 'none');
-        if (genderView !== 'man' && genderView !== 'woman') {
-          return '<div class="prep-character-scene prep-3d-empty" role="status"><span>اختار رجل أو امرأة لعرض النموذج ثلاثي الأبعاد</span></div>';
-        }
         if (typeof scene === 'number') {
           if (scene === 1) return prepStagePhoto('water');
           if (scene === 2) return prepStagePhoto('perfume');
-          if (scene === 3 && genderView === 'man') return prepStagePhoto('ihram');
+          if (scene === 3 && genderView !== 'woman') return prepStagePhoto('ihram');
+        }
+        if (genderView !== 'man' && genderView !== 'woman') {
+          return '<div class="prep-character-scene prep-3d-empty" role="status"><span>اختار رجل أو امرأة لعرض النموذج ثلاثي الأبعاد</span></div>';
         }
         if (scene === 'choice-man') return prepStagePhoto('ihram');
         var modelSrc = 'https://cdn.mint.gg/owned-artifacts/5b55e5e388b7e5b755f656a861e523b893d274d20009e45700fb92cfe007f0d8';
