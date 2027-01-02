@@ -2679,6 +2679,26 @@
       .stage-photo figcaption span{font-size:.68rem}
     }
     @media(prefers-reduced-motion:reduce){.stage-photo{animation:none}}
+
+    /* Alliance Travel: tactile button feedback and gentle content transitions */
+    @keyframes alliance-press-pop{
+      0%{transform:translateY(1px) scale(.975)}
+      55%{transform:translateY(-1px) scale(1.025)}
+      100%{transform:translateY(0) scale(1)}
+    }
+    .alliance-clicked{animation:alliance-press-pop 360ms cubic-bezier(.2,.85,.25,1) both}
+    @keyframes alliance-content-enter{
+      from{opacity:0;transform:translateY(10px) scale(.992);filter:blur(2px)}
+      to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+    }
+    .alliance-content-enter{animation:alliance-content-enter 380ms cubic-bezier(.2,.75,.25,1) both}
+    .modal-card{transform-origin:center}
+    .stage-panel,.assistant-panel,.offline-hub,.offline-feature{transform-origin:top center}
+    @media(prefers-reduced-motion:reduce){
+      .alliance-clicked,.alliance-content-enter{animation:none!important}
+      .alliance-ripple{display:none!important}
+    }
+
 </style>
 </head>
 <body>
@@ -7570,6 +7590,36 @@
       if(!target||target.disabled||target.getAttribute('aria-disabled')==='true')return;
       target.classList.remove('alliance-clicked');void target.offsetWidth;target.classList.add('alliance-clicked');
       window.setTimeout(function(){target.classList.remove('alliance-clicked')},360);
+    });
+  })();
+  </script>
+
+
+  <script>
+  (function allianceContentTransitions(){
+    if(window.__allianceContentTransitionsReady)return;
+    window.__allianceContentTransitionsReady=true;
+    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    var watched=['#modal-body','.stage-panel','.assistant-messages'];
+    watched.forEach(function(selector){
+      var root=document.querySelector(selector);
+      if(!root)return;
+      var observer=new MutationObserver(function(records){
+        var changed=[];
+        records.forEach(function(record){
+          Array.prototype.forEach.call(record.addedNodes,function(node){
+            if(node.nodeType!==1)return;
+            var candidates=[node];
+            if(node.querySelectorAll)candidates=candidates.concat(Array.from(node.querySelectorAll(':scope > .faq-item,:scope > .offline-feature,:scope > .stage-content,:scope > .assistant-msg')));
+            candidates.forEach(function(el){
+              if(!el.classList||el.classList.contains('alliance-content-enter'))return;
+              el.classList.add('alliance-content-enter');
+              window.setTimeout(function(){el.classList.remove('alliance-content-enter')},420);
+            });
+          });
+        });
+      });
+      observer.observe(root,{childList:true});
     });
   })();
   </script>
