@@ -3035,6 +3035,27 @@
     }
 
 
+    /* Persistent gender choice and gender-specific guidance */
+    .prep-gender-picker{margin:18px 0 20px;padding:17px;border:1px solid rgba(103,129,152,.2);border-radius:20px;background:linear-gradient(135deg,rgba(156,231,176,.1),rgba(103,129,152,.07))}
+    .prep-gender-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px;color:var(--text-primary)}
+    .prep-gender-heading strong{font-size:1rem}.prep-gender-heading span{font-size:.76rem;color:var(--text-secondary)}
+    .prep-gender-options{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+    .prep-gender-option{display:flex;align-items:center;gap:10px;min-height:66px;padding:12px 15px;border:1px solid rgba(103,129,152,.25);border-radius:15px;background:var(--bg-surface);color:var(--text-primary);font:inherit;font-weight:800;cursor:pointer;transition:transform .25s ease,border-color .25s ease,background .25s ease,box-shadow .25s ease}
+    .prep-gender-option:hover{transform:translateY(-2px);border-color:#678198;box-shadow:0 8px 20px rgba(0,44,81,.08)}
+    .prep-gender-option.is-selected{border:2px solid #678198;background:linear-gradient(135deg,rgba(156,231,176,.2),rgba(103,129,152,.1));box-shadow:0 8px 22px rgba(0,44,81,.09)}
+    .prep-gender-symbol{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:rgba(103,129,152,.12);color:#002C51;font-size:1.45rem}
+    .prep-gender-check{margin-inline-start:auto;opacity:0;color:#246b4c}.prep-gender-option.is-selected .prep-gender-check{opacity:1}
+    .prep-gender-rulings{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--bg-surface);border-inline-start:3px solid #9CE7B0;animation:prepRulingsIn .35s ease both}
+    .prep-gender-rulings h4{margin:0 0 5px;font-size:.91rem;color:var(--text-primary)}
+    .prep-gender-rulings p{margin:0 0 12px;color:var(--text-secondary);font-size:.84rem;line-height:1.85}.prep-gender-rulings p:last-child{margin-bottom:0}
+    @keyframes prepRulingsIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+    html.dark .prep-gender-picker{border-color:rgba(204,214,222,.16);background:linear-gradient(135deg,rgba(156,231,176,.06),rgba(103,129,152,.1))}
+    html.dark .prep-gender-option{border-color:rgba(204,214,222,.18);background:var(--bg-surface);color:var(--text-primary)}
+    html.dark .prep-gender-option.is-selected{border-color:#9CE7B0;background:rgba(156,231,176,.1)}
+    html.dark .prep-gender-symbol{color:#B0EEC2}
+    @media(max-width:480px){.prep-gender-heading{display:block}.prep-gender-heading span{display:block;margin-top:3px}.prep-gender-option{min-height:59px;padding:10px}}
+    @media(prefers-reduced-motion:reduce){.prep-gender-option,.prep-gender-rulings{transition:none!important;animation:none!important}}
+
     /* Animated readiness illustration — scoped to the preparation screen */
     .stage-panel:has(.prep-journey)>.stage-photo{display:none!important}
     .prep-image-slot{display:grid;place-items:center;position:relative;min-height:230px;aspect-ratio:16/8.4;max-height:330px;padding:8px;overflow:hidden;border:1px solid rgba(103,129,152,.24);border-radius:20px;background:linear-gradient(145deg,#eef3f6 0%,#e4f1e9 55%,#f6f8fa 100%);box-shadow:0 12px 32px rgba(0,44,81,.08)}
@@ -4492,6 +4513,7 @@
           currentStage: 1,
           completedStages: [],
           ihramChecklist: { ghusl: false, perfume: false, clothing: false },
+          prepGender: null,
           talbiyahCount: 0,
           tawafRound: 0,
           maqamPrayed: false,
@@ -4525,6 +4547,7 @@
             perfume: Boolean(check.perfume),
             clothing: Boolean(check.clothing)
           },
+          prepGender: raw.prepGender === 'man' || raw.prepGender === 'woman' ? raw.prepGender : null,
           talbiyahCount: talbiyahCount,
           tawafRound: tawafRound,
           maqamPrayed: Boolean(raw.maqamPrayed),
@@ -5032,6 +5055,11 @@
         var c = state.ihramChecklist;
         var ready = isStageReady(1);
         var cadenceActive = cadenceTimer !== null;
+        var prepGenderText = state.lang === 'fr'
+          ? {title:'Choisissez votre profil',man:'Homme',woman:'Femme',hint:'Choix conservé sur cet appareil.',manTitle:'Règles pour l’homme',manBody:'En ihram, l’homme porte l’izâr et le ridâ’ comme deux pièces drapées, et ne couvre pas sa tête. Il évite les vêtements ajustés à la forme du corps.',womanTitle:'Règles pour la femme',womanBody:'La femme porte des vêtements modestes et amples, sans couleur imposée. En ihram, elle évite le niqab ajusté et les gants. Pour les cas particuliers, demander conseil à une guide qualifiée.',common:'Règles communes',commonBody:'Le parfum s’utilise avant l’entrée en ihram, pas après. Une fois l’intention formulée et l’ihram commencé, respecter les interdits de cet état.'}
+          : state.lang === 'en'
+          ? {title:'Choose your profile',man:'Man',woman:'Woman',hint:'Your choice is saved on this device.',manTitle:'Rules for men',manBody:'In ihram, a man wears the izar and rida as draped pieces and does not cover his head. He avoids garments fitted to the shape of the body.',womanTitle:'Rules for women',womanBody:'A woman wears modest, loose clothing; no particular colour is required. In ihram, she avoids a fitted niqab and gloves. Ask a qualified female guide about special circumstances.',common:'Rules for everyone',commonBody:'Perfume is applied before entering ihram, not after. Once the intention is made and ihram begins, observe the restrictions of ihram.'}
+          : {title:'اختار الفئة',man:'رجل',woman:'امرأة',hint:'اختيارك يبقى محفوظ في هذا الجهاز.',manTitle:'الأحكام الخاصة بالرجل',manBody:'يلبس الرجل الإزار والرداء، ولا يغطي رأسه حال الإحرام، ويتجنب اللباس المفصّل على هيئة أعضاء الجسم. وتُراعى تفاصيل النعلين وفق ما يعلّمه المرشد.',womanTitle:'الأحكام الخاصة بالمرأة',womanBody:'تلبس المرأة لباساً ساتراً واسعاً، ولا يشترط لون معيّن. وتتجنب النقاب المفصّل على الوجه والقفازين حال الإحرام. وفي الحالات الخاصة ترجع إلى مرشدة مؤهلة.',common:'أحكام مشتركة',commonBody:'يكون التطيّب قبل الدخول في الإحرام، وليس بعده. وبعد نية الدخول في النسك تُراعى محظورات الإحرام.'};
 
         var talbiyahHtml = TALBIYAH_LINES_DATA.map(function (line, idx) {
           var cls = idx === activeTalbiyahLine ? 'talbiyah-line is-speaking' : 'talbiyah-line';
@@ -5051,6 +5079,14 @@
             '<section class="card" aria-label="' + escapeHtml(s1.sec1Title) + '">' +
               '<h3 class="card-title">' + escapeHtml(s1.sec1Title) + '</h3>' +
               '<p class="card-subtitle">' + escapeHtml(s1.sec1Sub) + '</p>' +
+              '<div class="prep-gender-picker" aria-label="' + escapeHtml(prepGenderText.title) + '">' +
+                '<div class="prep-gender-heading"><strong>' + escapeHtml(prepGenderText.title) + '</strong><span>' + escapeHtml(prepGenderText.hint) + '</span></div>' +
+                '<div class="prep-gender-options">' +
+                  '<button type="button" class="prep-gender-option ' + (state.prepGender === 'man' ? 'is-selected' : '') + '" data-prep-gender="man" aria-pressed="' + (state.prepGender === 'man' ? 'true' : 'false') + '"><span class="prep-gender-symbol" aria-hidden="true">♂</span><span>' + escapeHtml(prepGenderText.man) + '</span><span class="prep-gender-check" aria-hidden="true">✓</span></button>' +
+                  '<button type="button" class="prep-gender-option ' + (state.prepGender === 'woman' ? 'is-selected' : '') + '" data-prep-gender="woman" aria-pressed="' + (state.prepGender === 'woman' ? 'true' : 'false') + '"><span class="prep-gender-symbol" aria-hidden="true">♀</span><span>' + escapeHtml(prepGenderText.woman) + '</span><span class="prep-gender-check" aria-hidden="true">✓</span></button>' +
+                '</div>' +
+                (state.prepGender ? '<div class="prep-gender-rulings"><h4>' + escapeHtml(state.prepGender === 'man' ? prepGenderText.manTitle : prepGenderText.womanTitle) + '</h4><p>' + escapeHtml(state.prepGender === 'man' ? prepGenderText.manBody : prepGenderText.womanBody) + '</p><h4>' + escapeHtml(prepGenderText.common) + '</h4><p>' + escapeHtml(prepGenderText.commonBody) + '</p></div>' : '') +
+              '</div>' +
               '<div class="prep-journey">' +
                 '<div class="prep-journey-track" aria-hidden="true"><span class="prep-journey-node">01</span><span class="prep-journey-node">02</span><span class="prep-journey-node">03</span></div>' +
                 '<div class="checklist prep-accordion-list">' +
@@ -6939,6 +6975,16 @@
         }
 
         if (state.currentStage === 1 && !state.umrahCompleted) {
+          var genderButtons = document.querySelectorAll('[data-prep-gender]');
+          for (var g = 0; g < genderButtons.length; g++) {
+            genderButtons[g].addEventListener('click', function () {
+              var selected = this.getAttribute('data-prep-gender');
+              if (state.prepGender === selected) return;
+              state.prepGender = selected;
+              saveState();
+              render();
+            });
+          }
           var checks = document.querySelectorAll('[data-check]');
           for (var i = 0; i < checks.length; i++) {
             checks[i].addEventListener('change', function (e) {
