@@ -6837,10 +6837,10 @@
         return '<div class="assistant-detail"><div class="assistant-detail-heading">' + escapeHtml(heading) + '</div>' + body + '<div class="assistant-detail-note">تنبيه: هذا شرح تعليمي عام، وليس فتوى لحالة شخصية. اتبع إرشادات الحرم واسأل أهل العلم عند وجود عذر أو إشكال.</div></div>';
       }
 
-      function assistantAnswer(q) {
+      function assistantAnswerSingle(q) {
         var item=assistantMatch(q), lang=state.lang, answer;
         var follow=assistantNormalize(q), last=assistantHistory[assistantHistory.length-1];
-        if(last && /^(وضح|زيد وضح|اشرح|فصل|بسّط|بسط|اختصر|علاش|كيفاش|زيد|زيدلي شرح|زيد فسر|فسرلي|فهمني اكثر|ما فهمتش|مفهمتش|عاود شرح|بالتفصيل|شرح اكثر|more|explain|simplify|pourquoi|explique|simplifier)$/.test(follow)) {
+        if(last && /^(وضح|زيد وضح|اشرح|فصل|بسّط|بسط|اختصر|علاش|علاه|لماذا|كيفاش|كيف|زيد|زيدلي شرح|زيد فسر|فسرلي|فهمني اكثر|ما فهمتش|مفهمتش|عاود شرح|بالتفصيل|شرح اكثر|more|explain|simplify|pourquoi|explique|simplifier)$/.test(follow)) {
           var prefix = /بسّط|بسط|اختصر|simplify|simplifier/.test(follow) ? (lang==='ar'?'الخلاصة: ':lang==='fr'?'En bref : ':'In short: ') : (lang==='ar'?'نزيد نوضح لك: ':lang==='fr'?'Voici une précision : ':'Here is a little more detail: ');
           assistantAppend('<p>'+escapeHtml(prefix+last.answer)+'</p>'+(last.source?'<span class="assistant-source">'+escapeHtml(last.source)+'</span>':''),'bot');
           return;
@@ -6852,6 +6852,37 @@
         } else {
           assistantAppend('<p>'+escapeHtml(assistantText('unknown'))+'</p>','bot'); assistantHistory.push({q:q,answer:assistantText('unknown')});
         }
+      }
+      function assistantSplitIntents(question) {
+        var parts=String(question||'')
+          .replace(/\r/g,'\n')
+          .split(/\n+|[؟?!;؛]+|\s+(?:وزيد|وثاني|واذا|وإذا|وكيف|وواش|وشنو|ومن بعد)\s+/i);
+        var clean=[];
+        for(var i=0;i<parts.length;i++){
+          var part=parts[i].trim().replace(/^[،,\s]+|[،,\s]+$/g,'');
+          if(part.length>2 && clean.indexOf(part)===-1)clean.push(part);
+        }
+        return clean.length?clean:[String(question||'').trim()];
+      }
+      function assistantAnswer(q) {
+        var intents=assistantSplitIntents(q), seen=[], matched=[];
+        if(intents.length>1){
+          for(var i=0;i<intents.length;i++){
+            var item=assistantMatch(intents[i]);
+            if(item && seen.indexOf(item)<0){seen.push(item);matched.push({question:intents[i],item:item});}
+          }
+          if(matched.length>1){
+            assistantAppend('<div class="assistant-detail-heading">قسمت سؤالك إلى '+matched.length+' نقاط باش نجاوبك بدقة:</div>','bot');
+            for(var j=0;j<matched.length;j++){
+              assistantAppend('<div class="assistant-detail"><strong>'+escapeHtml(matched[j].question)+'</strong></div>','bot');
+              assistantAnswerSingle(matched[j].question);
+            }
+            if(assistantHistory.length>30)assistantHistory=assistantHistory.slice(-30);
+            return;
+          }
+        }
+        assistantAnswerSingle(q);
+        if(assistantHistory.length>30)assistantHistory=assistantHistory.slice(-30);
       }
       var assistantRecognition = null;
       var assistantLastSpoken = '';
