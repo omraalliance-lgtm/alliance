@@ -7464,7 +7464,7 @@
         var cacheReady=false,cacheCount=0,cacheError='';
         if(secure&&'caches' in window){
           try{
-            var cache=await caches.open('alliance-travel-offline-v5');
+            var cache=await caches.open('alliance-travel-offline-v6');
             var keys=await cache.keys();cacheCount=keys.length;
             var base=new URL('index.html',document.baseURI).href;
             cacheReady=!!(await cache.match(base));
