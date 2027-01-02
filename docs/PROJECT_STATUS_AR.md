@@ -14,19 +14,11 @@
 - حركة FoldSend مرتبطة باستدعاء المساعد المحلي، ولا تعتمد على endpoint وهمي.
 - اختبار التحقق الآلي يفحص صياغة JavaScript، تطابق النسخ، Cache v8، نطاقات صور Wikimedia، فحص عدد الصور المحفوظة فعلياً، اللغة والاتجاه، الأرقام الغربية، صور المراحل، محتوى الاختبار والصوت، وبنية عدّادات المراحل وحركة FoldSend.
 
-## نتائج GitHub Actions لآخر commit
+## نتائج التحقق والنشر
 
-Commit: `f4a70de040b72749c66cd539e5f753929c0b6d32`
+يتم تشغيل اختبار التحقق الآلي ونشر GitHub Pages تلقائياً عند تحديث الفرع `main`. راجع [عمليات GitHub Actions](https://github.com/omraalliance-lgtm/alliance/actions) لمعرفة نتيجة آخر إصدار منشور.
 
-- Alliance Travel validation — **success**، run `53348202988`.
-- GitHub Pages build and deployment — **success**، run `53348201837`.
-
-روابط النتائج:
-- [اختبار التحقق #52](https://github.com/omraalliance-lgtm/alliance/actions/runs/53315230042)
-- [نشر GitHub Pages #203](https://github.com/omraalliance-lgtm/alliance/actions/runs/53315228702)
-- [كل عمليات Actions](https://github.com/omraalliance-lgtm/alliance/actions)
-
-نجاح هذه العمليات يثبت نجاح الاختبار الآلي والبناء/النشر لهذا الـ commit، لكنه لا يثبت أن كل تفاعل اختُبر على متصفح أو هاتف حقيقي.
+نجاح الاختبارات الآلية يثبت سلامة فحوصات الكود المحددة وتطابق ملفات النسخة الأساسية ونسخة Offline، لكنه لا يثبت أن كل تفاعل اختُبر على متصفح أو هاتف حقيقي.
 
 ## ما زال يحتاج اختباراً عملياً
 
