@@ -42,6 +42,11 @@ assert.ok((audioBlock.match(/\['/g) || []).length >= 30, 'Expected at least 30 a
 assert.match(html, /assistantBuildQuestionIndex/);
 assert.match(html, /function assistantNormalize/);
 assert.match(html, /function assistantFindContext/);
+assert.match(html, /class="prep-journey"/);
+assert.equal((html.match(/class="prep-step /g) || []).length, 3, 'Stage 1 must have exactly three visual preparation accordions');
+assert.match(html, /name="prep-journey-step" open/);
+assert.match(html, /class="prep-image-slot"/);
+assert.match(html, /\.stage-panel:has\(\.prep-journey\)/);
 assert.match(html, /function assistantQuestionIntent/);
 assert.match(html, /intentAdjustment/);
 
