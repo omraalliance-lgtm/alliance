@@ -31,6 +31,9 @@ assert.match(html, /alliance-travel-offline-v8/, 'Readiness check must use curre
 assert.match(sw, /alliance-travel-offline-v8/, 'Main service worker cache version must be current');
 assert.match(sw, /upload\.wikimedia\.org/, 'Preparation photos must be eligible for offline caching');
 assert.match(html, /Ablution_Kettle_1\.jpg[\s\S]*Perfume_Bottles\.JPG[\s\S]*Ihram_for_umrah\.JPG/, 'Preparation photos must be included in offline cache requests');
+assert.match(html, /data-sw-cache-failed/, 'Offline cache acknowledgement must expose failed asset count');
+assert.match(html, /صور المراحل المحفوظة/, 'Readiness screen must report the number of photos actually cached');
+assert.match(html, /photoMatches\.filter\(Boolean\)\.length/, 'Readiness screen must count cached photos from Cache Storage');
 assert.match(offlineSw, /alliance-travel-offline-v8/, 'Offline package service worker cache version must be current');
 assert.equal(offlineHtml, html, 'Offline package HTML must match the published app');
 assert.equal(offlineSw, sw, 'Offline package service worker must match the published app');
