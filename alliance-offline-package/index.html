@@ -8060,8 +8060,11 @@
             ]);
             var ch = typeof MessageChannel !== 'undefined' ? new MessageChannel() : null;
             if (ch) {
-              ch.port1.onmessage = function () {
-                document.documentElement.setAttribute('data-sw-cached', 'true');
+              ch.port1.onmessage = function (event) {
+                var result = event && event.data ? event.data : {};
+                document.documentElement.setAttribute('data-sw-cached', String(result.cached || 0));
+                document.documentElement.setAttribute('data-sw-cache-failed', String(result.failed || 0));
+                document.documentElement.setAttribute('data-sw-cache-total', String(result.total || 0));
               };
               reg.active.postMessage({ type: 'CACHE_URLS', urls: urls }, [ch.port2]);
             } else {
@@ -8222,17 +8225,31 @@
         var sw=('serviceWorker' in navigator);
         var controller=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
         var storage=false;try{storage=!!window.localStorage;var probe='__alliance_offline_probe__';localStorage.setItem(probe,'1');localStorage.removeItem(probe);}catch(_){storage=false;}
-        var cacheReady=false,cacheCount=0,cacheError='';
+        var cacheReady=false,cacheCount=0,cacheError='',photoCount=0,photoTotal=8;
+        var photoUrls=[
+          'https://upload.wikimedia.org/wikipedia/commons/4/4b/Ablution_Kettle_1.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/b/b2/Perfume_Bottles.JPG',
+          'https://upload.wikimedia.org/wikipedia/commons/d/d6/Ihram_for_umrah.JPG',
+          'https://commons.wikimedia.org/wiki/Special:FilePath/Zu_%27l-Hulafa.jpg?width=1800',
+          'https://commons.wikimedia.org/wiki/Special:FilePath/The_Kaaba_during_Hajj.jpg?width=1800',
+          'https://commons.wikimedia.org/wiki/Special:FilePath/Maqam_Ibrahim1.jpg?width=1600',
+          'https://commons.wikimedia.org/wiki/Special:FilePath/Mas%27aa2.jpg?width=1800',
+          'https://commons.wikimedia.org/wiki/Special:FilePath/After_casting_their_stones_the_first_day%2C_pilgrims_trim_%28or_shave_if_they_are_men%29_their_hair_and_remove_their_ihram_clothes._-_Flickr_-_Al_Jazeera_English.jpg?width=1800'
+        ];
         if(secure&&'caches' in window){
           try{
             var cache=await caches.open('alliance-travel-offline-v8');
             var keys=await cache.keys();cacheCount=keys.length;
             var base=new URL('index.html',document.baseURI).href;
             cacheReady=!!(await cache.match(base));
+            var photoMatches=await Promise.all(photoUrls.map(function(url){return cache.match(url);}));
+            photoCount=photoMatches.filter(Boolean).length;
           }catch(e){cacheError='تعذر قراءة التخزين المؤقت';}
         }
-        var rows=[['التخزين المحلي',storage?'متاح':'غير متاح'],['الاتصال الآمن HTTPS',secure?'متاح':'افتح الموقع عبر HTTPS'],['دعم Service Worker',sw?'مدعوم':'غير مدعوم'],['عامل الخدمة يتحكم في الصفحة',controller?'نشط':'لم يبدأ التحكم بعد'],['الصفحة الرئيسية محفوظة',cacheReady?'نعم':'لم يتم تأكيد الحفظ'],['عدد الملفات المحفوظة',String(cacheCount)],['حالة التخزين',cacheError|| (cacheReady?'الملفات الأساسية موجودة':'أعد فتح الموقع وانتظر اكتمال التحميل')]];
-        var html='<div class="offline-list">'+rows.map(function(x){return '<div class="offline-list-item"><span><strong>'+x[0]+'</strong><br>'+x[1]+'</span></div>';}).join('')+'</div><div class="offline-feature-note">مهم: هذا الفحص يتأكد من وجود الصفحة الأساسية في التخزين، لكنه لا يثبت وحده أن كل وظائف الهاتف تعمل في وضع الطيران. افتح الموقع عبر HTTPS، انتظر تحميله، افتحه مرة ثانية، ثم فعّل وضع الطيران واختبر الأقسام والصوتيات.</div><button type="button" class="btn-secondary" id="offline-recheck">إعادة الفحص</button>';
+        var photoStatus=photoCount+'/'+photoTotal;
+        var photoMessage=photoCount===photoTotal?'كل الصور محفوظة':photoCount>0?'بعض الصور محفوظة؛ افتح التطبيق متصلاً لإكمال الحفظ':'لم يتم تأكيد حفظ الصور بعد';
+        var rows=[['التخزين المحلي',storage?'متاح':'غير متاح'],['الاتصال الآمن HTTPS',secure?'متاح':'افتح الموقع عبر HTTPS'],['دعم Service Worker',sw?'مدعوم':'غير مدعوم'],['عامل الخدمة يتحكم في الصفحة',controller?'نشط':'لم يبدأ التحكم بعد'],['الصفحة الرئيسية محفوظة',cacheReady?'نعم':'لم يتم تأكيد الحفظ'],['الملفات المحفوظة',String(cacheCount)],['صور المراحل المحفوظة',photoStatus],['حالة الصور',photoMessage],['حالة التخزين',cacheError|| (cacheReady?'الملفات الأساسية موجودة':'أعد فتح الموقع وانتظر اكتمال التحميل')]];
+        var html='<div class="offline-list">'+rows.map(function(x){return '<div class="offline-list-item"><span><strong>'+x[0]+'</strong><br>'+x[1]+'</span></div>';}).join('')+'</div><div class="offline-feature-note">مهم: هذا الفحص يقرأ الصور المحفوظة فعلياً في ذاكرة التطبيق. يلزم فتح التطبيق متصلاً بالإنترنت وانتظار اكتمال الحفظ، ثم إعادة الفحص وتجربة وضع الطيران. بعض ميزات الهاتف مثل القراءة الصوتية تعتمد على دعم الجهاز والمتصفح.</div><button type="button" class="btn-secondary" id="offline-recheck">إعادة الفحص</button>';
         offlineFeature('جاهزية دون إنترنت',html);
       }
       function handleOfflineFeatureClick(e){
