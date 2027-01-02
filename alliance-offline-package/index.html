@@ -3035,24 +3035,38 @@
     }
 
 
-    /* Focused illustrated ihram scene: confined to stage one readiness cards */
+    /* Animated readiness illustration — scoped to the preparation screen */
     .stage-panel:has(.prep-journey)>.stage-photo{display:none!important}
-    .prep-image-slot{display:grid;place-items:center;position:relative;min-height:205px;aspect-ratio:16/8.2;max-height:300px;padding:8px;border:1px solid rgba(103,129,152,.22);background:linear-gradient(145deg,#eef3f6,#e5f2eb 58%,#f4f7fa)}
-    .prep-character-scene{width:100%;height:100%;min-height:185px;overflow:hidden;border-radius:13px}
-    .prep-character-art{display:block;width:100%;height:100%;min-height:185px}
-    .prep-person{transform-box:fill-box;transform-origin:center bottom;animation:prepPersonFloat 3.8s ease-in-out infinite}
-    .prep-woman{animation-delay:-1.4s}
-    .prep-hair{transform-box:fill-box;transform-origin:50% 80%;animation:prepHairMove 2.2s ease-in-out infinite}
-    .prep-ihram-cloth{transform-box:fill-box;transform-origin:top center;animation:prepClothWave 2.7s ease-in-out infinite}
-    .prep-abaya-cloth{transform-box:fill-box;transform-origin:top center;animation:prepClothWave 3.2s ease-in-out infinite reverse}
+    .prep-image-slot{display:grid;place-items:center;position:relative;min-height:230px;aspect-ratio:16/8.4;max-height:330px;padding:8px;overflow:hidden;border:1px solid rgba(103,129,152,.24);border-radius:20px;background:linear-gradient(145deg,#eef3f6 0%,#e4f1e9 55%,#f6f8fa 100%);box-shadow:0 12px 32px rgba(0,44,81,.08)}
+    .prep-character-scene{width:100%;height:100%;min-height:210px;overflow:hidden;border-radius:14px}
+    .prep-character-art{display:block;width:100%;height:100%;min-height:210px}
+    .prep-person{transform-box:fill-box;transform-origin:50% 100%;animation:prepBodySway 3.4s ease-in-out infinite}
+    .prep-woman{animation-delay:-1.7s}
+    .prep-man-head{transform-box:fill-box;transform-origin:50% 90%;animation:prepHeadBalance 3.4s ease-in-out infinite}
+    .prep-hair{transform-box:fill-box;transform-origin:70% 80%;animation:prepHairFlow 1.9s ease-in-out infinite}
+    .prep-man-arms{transform-box:fill-box;transform-origin:50% 15%;animation:prepArmSwing 2.2s ease-in-out infinite}
+    .prep-man-feet{transform-box:fill-box;transform-origin:50% 0%;animation:prepStep 2.2s ease-in-out infinite}
+    .prep-ihram-wrap{transform-box:fill-box;transform-origin:50% 0%;animation:prepWrapFlow 2.8s ease-in-out infinite}
+    .prep-cloth-edge{animation:prepHem 2.8s ease-in-out infinite}
+    .prep-cloth-highlight{animation:prepShine 4.2s ease-in-out infinite}
+    .prep-abaya-cloth{transform-box:fill-box;transform-origin:50% 0%;animation:prepAbayaFlow 3.1s ease-in-out infinite}
+    .prep-abaya-hem{transform-box:fill-box;transform-origin:50% 0%;animation:prepHem 3.1s ease-in-out infinite reverse}
+    .prep-abaya-fold{animation:prepFoldGlow 3.8s ease-in-out infinite}
     .prep-scene-glint{animation:prepGlint 3.5s ease-in-out infinite}
-    @keyframes prepPersonFloat{0%,100%{translate:0 0}50%{translate:0 -3px}}
-    @keyframes prepHairMove{0%,100%{rotate:-2deg}50%{rotate:3deg}}
-    @keyframes prepClothWave{0%,100%{scale:1 1;translate:0 0}50%{scale:1.012 1;translate:0 1px}}
-    @keyframes prepGlint{0%,100%{opacity:.35}50%{opacity:.95}}
-    html.dark .prep-image-slot{background:linear-gradient(145deg,#142d40,#173a37 58%,#0d2234);border-color:rgba(204,214,222,.18)}
-    @media(max-width:820px){.prep-image-slot{min-height:175px;aspect-ratio:16/9;padding:5px}.prep-character-scene,.prep-character-art{min-height:165px}}
-    @media(prefers-reduced-motion:reduce){.prep-person,.prep-hair,.prep-ihram-cloth,.prep-abaya-cloth,.prep-scene-glint{animation:none!important}}
+    @keyframes prepBodySway{0%,100%{translate:0 0;rotate:-.5deg}50%{translate:0 -2px;rotate:.6deg}}
+    @keyframes prepHeadBalance{0%,100%{rotate:1deg}50%{rotate:-1deg}}
+    @keyframes prepHairFlow{0%,100%{rotate:-4deg;translate:0 0}50%{rotate:5deg;translate:2px -1px}}
+    @keyframes prepArmSwing{0%,100%{rotate:-2deg}50%{rotate:2.5deg}}
+    @keyframes prepStep{0%,100%{translate:0 0}25%{translate:0 -3px}50%{translate:0 0}75%{translate:0 -2px}}
+    @keyframes prepWrapFlow{0%,100%{rotate:-.5deg;scale:1 1}50%{rotate:.8deg;scale:1.008 1}}
+    @keyframes prepHem{0%,100%{translate:0 0}50%{translate:0 1.5px}}
+    @keyframes prepShine{0%,20%{opacity:0;translate:-35px 0}55%{opacity:.75}80%,100%{opacity:0;translate:35px 0}}
+    @keyframes prepAbayaFlow{0%,100%{rotate:-.6deg;scale:1 1}50%{rotate:.7deg;scale:1.012 1}}
+    @keyframes prepFoldGlow{0%,100%{opacity:.2}50%{opacity:.5}}
+    @keyframes prepGlint{0%,100%{opacity:.25}50%{opacity:.9}}
+    html.dark .prep-image-slot{background:linear-gradient(145deg,#142d40 0%,#173a37 55%,#0d2234 100%);border-color:rgba(204,214,222,.2);box-shadow:0 12px 32px rgba(0,0,0,.18)}
+    @media(max-width:820px){.prep-image-slot{min-height:190px;aspect-ratio:16/9;padding:5px;border-radius:16px}.prep-character-scene,.prep-character-art{min-height:180px}}
+    @media(prefers-reduced-motion:reduce){.prep-person,.prep-man-head,.prep-hair,.prep-man-arms,.prep-man-feet,.prep-ihram-wrap,.prep-cloth-edge,.prep-cloth-highlight,.prep-abaya-cloth,.prep-abaya-hem,.prep-abaya-fold,.prep-scene-glint{animation:none!important}}
   </style>
 </head>
 <body>
@@ -4959,34 +4973,57 @@
 
 
       function prepCharactersVisual(scene){
-        var pose=scene===2?'M0 0 4 -8 8 0':'M0 0 0 0 0 0';
-        return '<div class="prep-character-scene" role="img" aria-label="رجل بلباس الإحرام وامرأة بلباس ساتر، برسوم متحركة هادئة">' +
-          '<svg viewBox="0 0 760 300" class="prep-character-art" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-          '<defs><linearGradient id="prep-cloth-'+scene+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".98"/><stop offset=".52" stop-color="#e9f0f3"/><stop offset="1" stop-color="#cbd8df"/></linearGradient><linearGradient id="prep-abaya-'+scene+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#678198"/><stop offset="1" stop-color="#002C51"/></linearGradient><linearGradient id="prep-skin-'+scene+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#dca77e"/><stop offset="1" stop-color="#a96e4b"/></linearGradient></defs>' +
-          '<ellipse cx="380" cy="270" rx="265" ry="17" fill="#678198" opacity=".12"/>' +
-          '<g class="prep-person prep-man" transform="translate(235 16)">' +
-          '<ellipse cx="0" cy="38" rx="23" ry="27" fill="url(#prep-skin-'+scene+')"/><path class="prep-hair" d="M-22 29 Q-19 4 2 10 Q22 9 24 29 L17 24 Q5 17 -7 24 L-18 35Z" fill="#263746"/>' +
-          '<path d="M-25 67 Q-47 72 -55 102 L-43 151 Q-37 167 -25 173 L-31 237 L-9 237 L0 177 L10 237 L32 237 L25 172 Q42 160 48 137 L42 99 Q35 74 22 68Z" fill="url(#prep-skin-'+scene+')"/>' +
-          '<path d="M-28 68 Q-4 54 25 68 L44 111 L23 135 L0 119 L-23 136 L-44 111Z" fill="url(#prep-cloth-'+scene+')" stroke="#b9c8d1" stroke-width="2"/>' +
-          '<path class="prep-ihram-cloth" d="M-39 118 Q0 132 39 118 L31 211 Q0 226 -31 211Z" fill="url(#prep-cloth-'+scene+')" stroke="#aebec8" stroke-width="2"/>' +
-          '<path d="M-30 151 Q0 162 31 151 M-29 160 Q0 171 29 160" fill="none" stroke="#9babba" stroke-width="2" opacity=".7"/>' +
-          '<path d="M-31 237 L-34 270 L-5 270 L0 237 M10 237 L14 270 L39 270 L31 237" fill="#a96e4b"/><path d="M-37 270 Q-20 263 -4 270 L-3 278 L-42 278Z M12 270 Q28 263 42 270 L45 278 L14 278Z" fill="#263746"/>' +
-          '<path d="M-43 105 Q-62 128 -53 166 L-42 170 L-30 132 M40 105 Q60 126 52 161 L42 169 L29 132" fill="url(#prep-skin-'+scene+')"/>' +
-          '<path d="M-39 114 Q-49 145 -40 177 L-31 182 L-27 141 M38 114 Q49 145 39 177 L30 182 L27 141" fill="url(#prep-cloth-'+scene+')" stroke="#aebec8" stroke-width="2"/>' +
-          '</g>' +
-          '<g class="prep-person prep-woman" transform="translate(500 15)">' +
-          '<path d="M-24 43 Q-25 10 0 8 Q27 10 25 43 L22 67 L-22 67Z" fill="#c18c68"/>' +
-          '<path d="M-34 42 Q-34 4 0 0 Q35 5 36 42 L31 85 Q23 98 0 101 Q-23 98 -31 85Z" fill="#002C51"/>' +
-          '<path d="M-24 47 Q-20 23 0 23 Q21 23 25 47 L20 71 Q0 83 -20 71Z" fill="url(#prep-skin-'+scene+')"/>' +
-          '<path d="M-20 47 Q0 35 20 47 L17 60 Q0 69 -17 60Z" fill="#263746"/>' +
-          '<path class="prep-abaya-cloth" d="M-30 86 Q0 73 30 86 L64 246 Q0 267 -64 246Z" fill="url(#prep-abaya-'+scene+')" stroke="#9babba" stroke-width="2"/>' +
-          '<path d="M-25 100 Q-10 116 0 101 Q10 116 25 100" fill="none" stroke="#b0eec2" stroke-width="2" opacity=".85"/>' +
-          '<path d="M-27 108 Q-45 128 -51 174 L-40 180 L-18 133 M27 108 Q45 128 51 174 L40 180 L18 133" fill="url(#prep-abaya-'+scene+')"/>' +
-          '<path d="M-64 246 Q0 258 64 246 L72 266 Q0 284 -72 266Z" fill="#002C51"/>' +
-          '<path d="M-7 270 L-9 284 M8 270 L10 284" stroke="#c18c68" stroke-width="7" stroke-linecap="round"/>' +
-          '</g>' +
-          '<g class="prep-scene-glint" fill="none" stroke="#9CE7B0" stroke-width="3" stroke-linecap="round"><path d="M110 68l8 -8m-4 18l12 -2"/><path d="M642 100l8 -8m-4 18l12 -2"/></g>' +
-          '</svg></div>';
+        var uid = 'prep-' + scene;
+        return `<div class="prep-character-scene" role="img" aria-label="رجل بلباس الإحرام وامرأة بلباس ساتر في مشهد متحرك">
+          <svg viewBox="0 0 760 340" class="prep-character-art" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="${uid}-cloth" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#edf3f5"/><stop offset="1" stop-color="#c7d5de"/></linearGradient>
+              <linearGradient id="${uid}-blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#678198"/><stop offset="1" stop-color="#002C51"/></linearGradient>
+              <linearGradient id="${uid}-skin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e2b18d"/><stop offset="1" stop-color="#a96e4b"/></linearGradient>
+              <linearGradient id="${uid}-shine" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+            </defs>
+            <ellipse cx="370" cy="315" rx="275" ry="14" fill="#678198" opacity=".16"/>
+            <g class="prep-person prep-man" transform="translate(230 12)">
+              <g class="prep-man-head"><ellipse cx="0" cy="40" rx="24" ry="29" fill="url(#${uid}-skin)"/>
+                <path class="prep-hair" d="M-23 31 Q-21 7 -2 9 Q19 5 25 28 L18 26 Q8 17 -5 23 L-18 37Z" fill="#253747"/>
+                <path d="M-15 43 Q-8 48 0 46 Q9 48 16 42" fill="none" stroke="#754c39" stroke-width="1.5" stroke-linecap="round"/>
+              </g>
+              <g class="prep-man-arms">
+                <path d="M-28 78 Q-52 78 -60 111 L-54 164 Q-51 177 -39 178 L-30 132 L-17 111Z M28 78 Q52 78 60 111 L54 164 Q51 177 39 178 L30 132 L17 111Z" fill="url(#${uid}-skin)"/>
+                <path d="M-57 162 Q-63 177 -54 194 L-44 194 L-39 177 M57 162 Q63 177 54 194 L44 194 L39 177" fill="url(#${uid}-skin)"/>
+              </g>
+              <path class="prep-man-torso" d="M-27 68 Q0 57 27 68 L43 110 L26 145 L-26 145 L-43 110Z" fill="url(#${uid}-skin)"/>
+              <path d="M-24 83 Q-12 75 0 84 Q12 75 24 83 M-20 105 Q-10 112 0 108 Q10 112 20 105" fill="none" stroke="#925d42" stroke-width="2" opacity=".42"/>
+              <path d="M-31 72 Q0 61 31 72 L45 115 L23 139 L0 125 L-23 139 L-45 115Z" fill="url(#${uid}-cloth)" stroke="#b5c5cf" stroke-width="2"/>
+              <path class="prep-ihram-top-fold" d="M-34 77 Q-18 105 0 125 Q18 105 34 77" fill="none" stroke="#a7b8c3" stroke-width="2" opacity=".75"/>
+              <g class="prep-ihram-wrap">
+                <path d="M-43 119 Q0 135 43 119 L39 274 Q0 290 -39 274Z" fill="url(#${uid}-cloth)" stroke="#aebec8" stroke-width="2"/>
+                <path d="M-38 145 Q0 160 39 145 M-38 155 Q0 170 39 155 M-37 166 Q0 181 38 166" fill="none" stroke="#9babba" stroke-width="2" opacity=".6"/>
+                <path class="prep-cloth-edge" d="M-39 273 Q0 288 39 273" fill="none" stroke="#9babba" stroke-width="3"/>
+                <path class="prep-cloth-highlight" d="M-22 130 Q-5 188 -18 258" fill="none" stroke="url(#${uid}-shine)" stroke-width="9" opacity=".7"/>
+              </g>
+              <g class="prep-man-feet">
+                <path d="M-27 274 L-28 306 Q-26 314 -7 314 L-3 307 L-7 278 M9 278 L5 307 Q8 314 28 314 L31 306 L27 274" fill="url(#${uid}-skin)"/>
+                <path d="M-31 307 Q-18 301 -4 308 L-2 319 L-37 319Z M5 308 Q20 301 33 307 L39 319 L4 319Z" fill="#34495a"/>
+              </g>
+            </g>
+            <g class="prep-person prep-woman" transform="translate(505 10)">
+              <path d="M-24 45 Q-26 12 0 8 Q27 12 25 45 L22 71 L-22 71Z" fill="url(#${uid}-skin)"/>
+              <path d="M-36 45 Q-36 5 0 0 Q37 5 37 45 L31 86 Q19 103 0 105 Q-20 103 -31 86Z" fill="#002C51"/>
+              <path d="M-23 48 Q-19 25 0 25 Q20 25 24 48 L19 69 Q0 80 -19 69Z" fill="url(#${uid}-skin)"/>
+              <path d="M-19 49 Q0 39 19 49 L16 60 Q0 68 -16 60Z" fill="#263747"/>
+              <g class="prep-woman-body">
+                <path class="prep-abaya-cloth" d="M-34 88 Q0 75 34 88 L78 292 Q0 313 -78 292Z" fill="url(#${uid}-blue)" stroke="#9babba" stroke-width="2"/>
+                <path d="M-29 103 Q-12 119 0 103 Q12 119 29 103" fill="none" stroke="#b0eec2" stroke-width="2" opacity=".85"/>
+                <path class="prep-abaya-fold" d="M-25 115 Q-8 180 -31 282 M25 115 Q8 180 31 282" fill="none" stroke="#b0eec2" stroke-width="2" opacity=".26"/>
+                <path d="M-29 110 Q-47 132 -53 184 L-39 192 L-17 139 M29 110 Q47 132 53 184 L39 192 L17 139" fill="url(#${uid}-blue)" stroke="#9babba" stroke-width="1.5"/>
+                <path class="prep-abaya-hem" d="M-78 292 Q0 310 78 292 L83 307 Q0 328 -83 307Z" fill="#002C51"/>
+                <path d="M-9 307 L-11 318 M9 307 L11 318" stroke="#b88967" stroke-width="6" stroke-linecap="round"/>
+              </g>
+            </g>
+            <g class="prep-scene-glint" fill="none" stroke="#9CE7B0" stroke-width="3" stroke-linecap="round"><path d="M100 78l8 -8m-4 18l12 -2"/><path d="M650 112l8 -8m-4 18l12 -2"/></g>
+          </svg>
+        </div>`;
       }
 
       function renderStage1() {
