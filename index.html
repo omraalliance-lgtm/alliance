@@ -7307,6 +7307,26 @@
           [/تفهمني|فهمني مليح|شرحلي مليح|وضحلي مليح/g,'شرح']
         ];
         var priorityPhrases = [
+          [/وين نلقى|فين نلقى|اين اجد|where can i find|ou trouver/g,'اين'],
+          [/وقتاش نروح|وقتاش نبدا|متى نبدأ|امتى نبدأ|when should i|quand commencer/g,'متى'],
+          [/قداه العدد|شحال العدد|كم عدد|how many times|combien de fois/g,'كم عدد'],
+          [/علاش صرات|علاه صرا|ما السبب|why did|pourquoi est/g,'لماذا'],
+          [/هل نقدر|واش نقدر|مسموح لي|يسمحلي|can i|est ce que je peux/g,'هل يمكن'],
+          [/وش لازم عليا|واش واجب|هل يجب علي|do i have to|est ce obligatoire/g,'هل يجب'],
+          [/وش نقول بالضبط|اعطيني الذكر|ما هو الدعاء|what do i say|que dois je dire/g,'ماذا اقول'],
+          [/ما نعرفش نحسب|تلخبطت في الحساب|اختلط علي العدد/g,'نسيان العدد'],
+          [/غلطت في الاتجاه|مشيت بالعكس|رحت للجهة الغالطة/g,'خطا الاتجاه'],
+          [/تأخرت على المجموعة|فاتتني الحافلة|ما لحقتش الجماعة/g,'تأخر المجموعة'],
+          [/ضاع جوازي|ضاعتلي الوثائق|ما لقيتش الباسبور/g,'ضياع وثائق'],
+          [/سرقولي الهاتف|تسرق الهاتف|ضاع الهاتف/g,'ضياع هاتف'],
+          [/ما عنديش رصيد|ما عنديش شريحة|الهاتف بلا شبكة/g,'انقطاع الاتصال'],
+          [/نحس بدوخة|راسي يدور|عندي دوار/g,'دوخة'],
+          [/ضيق التنفس|ما نقدرش نتنفس|صعوبة التنفس/g,'صعوبة التنفس'],
+          [/عندي حساسية|حساسية من الدواء|حساسية غذائية/g,'حساسية'],
+          [/انا حامل|راني حامل|الحمل والعمرة/g,'حمل'],
+          [/مرافقتي امرأة|معايا زوجتي|معايا الوالدة/g,'مرافقة امرأة'],
+          [/طفل صغير بزاف|رضيع|بيبي/g,'رضيع'],
+          [/ما نقدرش نوقف|ما نقدرش نمشي|نحتاج نقعد/g,'عدم القدرة على المشي'],
           [/واش ندير كي|وش ندير كي|كيف نتصرف كي|كيفاش نتصرف كي/g,'ماذا افعل اذا'],
           [/فاتني الميقات|تجاوزت الميقات|عديت الميقات|فوت الميقات/g,'تجاوز الميقات'],
           [/خلطت في الاشواط|ما حسبتش الاشواط|نسيت عدد الاشواط|شكيت في العدد/g,'نسيان عدد الاشواط'],
@@ -7368,8 +7388,19 @@
         if(Math.min(q.length,k.length)>=7 && assistantEditDistanceOne(q.slice(0,-1),k.slice(0,-1)))return true;
         return false;
       }
+      function assistantQuestionIntent(value) {
+        var q=assistantNormalize(value);
+        if(/كم|قداه|قداش|شحال|how many|how much|combien|quelle quantite/.test(q))return 'count';
+        if(/متى|وقتاش|واقتاش|امتى|when|quand/.test(q))return 'time';
+        if(/اين|وين|فين|where|ou se trouve|ou trouver/.test(q))return 'place';
+        if(/لماذا|علاش|علاه|علاشاه|why|pourquoi/.test(q))return 'reason';
+        if(/كيف|كيفاش|كيفاه|kifach|how do|how can|comment/.test(q))return 'method';
+        if(/يجوز|جائز|حكم|حرام|حلال|ممنوع|واجب|فرض|مستحب|سنه|هل يمكن|هل يصح|هل لازم|can i|is it allowed|est ce permis/.test(q))return 'ruling';
+        if(/ماذا اقول|وش نقول|واش نقول|دعاء|اذكار|what should i say|que dire/.test(q))return 'words';
+        return '';
+      }
       function assistantMatch(q) {
-        var normalized=assistantNormalize(q), queryTokens=assistantTokens(q);
+        var normalized=assistantNormalize(q), queryTokens=assistantTokens(q), queryIntent=assistantQuestionIntent(q);
         if(queryTokens.length===0)return null;
         var best=null,bestScore=0,bestKeyLength=0;
         for(var i=0;i<assistantKnowledge.length;i++){
@@ -7390,7 +7421,9 @@
             var queryCoverage=hits/queryTokens.length;
             // Prefer answers covering the actual subject, not a single generic word.
             var specificity=keyTokens.reduce(function(total,t){return total+(t.length>=5?1:0);},0)/keyTokens.length;
-            var score=(keyCoverage*55)+(queryCoverage*25)+(weighted/(keyTokens.length*2)*12)+(specificity*8);
+            var keyIntent=assistantQuestionIntent(item.keys[j]);
+            var intentAdjustment=queryIntent && keyIntent ? (queryIntent===keyIntent ? 6 : -22) : 0;
+            var score=(keyCoverage*55)+(queryCoverage*25)+(weighted/(keyTokens.length*2)*12)+(specificity*8)+intentAdjustment;
             if(hits>=2 && keyCoverage>=.45 && queryCoverage>=.22){if(score>itemBest || (score===itemBest && keyNorm.length>itemBestKeyLength)){itemBest=score;itemBestKeyLength=keyNorm.length;}}
             else if(hits===1 && keyTokens.length===1 && queryTokens.length<=2 && keyTokens[0].length>=4){var singleScore=score*.78;if(singleScore>itemBest || (singleScore===itemBest && keyNorm.length>itemBestKeyLength)){itemBest=singleScore;itemBestKeyLength=keyNorm.length;}}
           }
@@ -7476,7 +7509,7 @@
       function assistantAnswerSingle(q) {
         var item=assistantMatch(q), lang=state.lang, answer;
         var follow=assistantNormalize(q), last=assistantHistory[assistantHistory.length-1], context=assistantFindContext();
-        var contextualFollow=/^(واذا|اذا|ولو|وكي|كي|نسيت|واذا نسيت|اذا نسيت|واذا صار|اذا صرا|لوكان|هل لازم|نقدر|واش اذا|وش اذا|وهل|واذا كان|واذا كانت|طيب|تمام|يعني|علاش|علاه|كيف|كيفاه|وضح|اشرح|زيد|بسط|اختصر|ما فهمتش|مفهمتش|عاود|ومن بعد|وش من بعد|واش من بعد|وبعدها|بعدها|ثم|والخطوة التالية|next|what next|et apres|ensuite)/.test(follow);
+        var contextualFollow=/^(واذا|اذا|ولو|وكي|كي|نسيت|واذا نسيت|اذا نسيت|واذا صار|اذا صرا|لوكان|هل لازم|نقدر|واش اذا|وش اذا|وهل|واذا كان|واذا كانت|طيب|تمام|يعني|علاش|علاه|كيف|كيفاه|وضح|اشرح|زيد|بسط|اختصر|ما فهمتش|مفهمتش|عاود|ومن بعد|وش من بعد|واش من بعد|وبعدها|بعدها|ثم|والخطوة التالية|next|what next|et apres|ensuite|واذا ما|واذا لا|واذا نعم|واذا كان الامر|واذا كانت الحالة|مثلا|اعطيني مثال|زيد مثال|فهمت|مازال|عندي سؤال اخر)/.test(follow);
         if(context && (!last || (!last.item && !last.stage)) && contextualFollow) last=context;
         var asksNext=/^(ومن بعد|وش من بعد|واش من بعد|وبعدها|بعدها|ثم|والخطوة التالية|الخطوه التاليه|next|what next|et apres|ensuite)$/.test(follow);
         var asksContext=/^(واذا|اذا|ولو|وكي|كي|نسيت|واذا نسيت|اذا نسيت|واذا صار|اذا صرا|لوكان|هل لازم|نقدر|واش اذا|وش اذا|وهل|واذا كان|واذا كانت|طيب|يعني)/.test(follow);
