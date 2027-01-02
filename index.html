@@ -5000,9 +5000,9 @@
       }
 
 
-      function prepCharactersVisual(scene){
+      function prepCharactersVisual(scene, requestedGender){
         var uid = 'prep-' + scene;
-        var genderView = state.prepGender || 'none';
+        var genderView = requestedGender || state.prepGender || 'none';
         var sceneLabel = genderView === 'man' ? 'رجل بلباس الإحرام في مشهد توضيحي متحرك' : genderView === 'woman' ? 'امرأة بلباس ساتر في مشهد توضيحي متحرك' : 'رسم توضيحي يظهر بعد اختيار رجل أو امرأة';
         return `<div class="prep-character-scene prep-view-${genderView}" role="img" aria-label="${escapeHtml(sceneLabel)}">
           <svg viewBox="0 0 760 340" class="prep-character-art" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
