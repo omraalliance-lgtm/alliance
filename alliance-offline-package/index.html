@@ -7237,7 +7237,26 @@
           [/\b(dua|do3a|dou3a)\b/g,' دعاء '],
           [/\b(wodo|wudu|wdou)\b/g,' وضوء '],
           [/\b(sb3a|seb3a|sba3a)\b/g,' سبعة '],
-          [/\b(chwiya|chweya|chouia)\b/g,' شوية ']
+          [/\b(chwiya|chweya|chouia)\b/g,' شوية '],
+          [/\b(3afak|afak|3afek)\b/g,' من فضلك '],
+          [/\b(9bel|qbel|gbel)\b/g,' قبل '],
+          [/\b(mba3d|mbe3d|men ba3d)\b/g,' بعد '],
+          [/\b(5las|khlas|khlass)\b/g,' خلاص '],
+          [/\b(3ayit|3yit|3yett)\b/g,' تعبت '],
+          [/\b(ma9dertch|ma9drtch|ma qdertch)\b/g,' لا استطيع '],
+          [/\b(nssit|nsit|nsit)\b/g,' نسيت '],
+          [/\b(ghalet|ghlatt|ghlat)\b/g,' غلط '],
+          [/\b(merid|mrid|mriD)\b/g,' مريض '],
+          [/\b(t3ebt|ta3ebt)\b/g,' تعبت '],
+          [/\b(wa9tach|wa9tah|w9tach)\b/g,' متى '],
+          [/\b(3awed|3awedli|3awd)\b/g,' اعد '],
+          [/\b(fhemt|fhamt|fahmt)\b/g,' فهمت '],
+          [/\b(mazal|mazel|mazalni)\b/g,' ما زال '],
+          [/\b(9rib|qrib|9riba)\b/g,' قريب '],
+          [/\b(kifh|kifach ndir|kifah ndir)\b/g,' كيف افعل '],
+          [/\b(la bas|labas|labess)\b/g,' لا بأس '],
+          [/\b(wa3lach|3lach)\b/g,' لماذا '],
+          [/\b(ta3i|te3i)\b/g,' الخاص بي ']
         ];
         for(var fi=0;fi<franco.length;fi++) value=value.replace(franco[fi][0],franco[fi][1]);
         var phrases=[
@@ -7287,6 +7306,27 @@
           [/بسرعه|بسرعة|مختصر|باختصار|الخلاصه/g,'اختصار'],
           [/تفهمني|فهمني مليح|شرحلي مليح|وضحلي مليح/g,'شرح']
         ];
+        phrases.push(
+          [/واش ندير كي|وش ندير كي|كيف نتصرف كي|كيفاش نتصرف كي/g,'ماذا افعل اذا'],
+          [/فاتني الميقات|تجاوزت الميقات|عديت الميقات|فوت الميقات/g,'تجاوز الميقات'],
+          [/خلطت في الاشواط|ما حسبتش الاشواط|نسيت عدد الاشواط|شكيت في العدد/g,'نسيان عدد الاشواط'],
+          [/ما لقيتش صحابي|تفرقت على جماعتي|راني وحدي|ضعت الطريق|توهت/g,'ضياع المجموعة'],
+          [/ما قدرتش نكمل|ما نقدرش نمشي|وجعني رجلي|رجليا يوجعوني|تعبت بزاف/g,'تعب شديد'],
+          [/جاتني العادة|جاتني الدورة|انا حايض|راني حايضه/g,'حيض'],
+          [/نزل الدم|صارلي نزيف|نزيف/g,'نزيف'],
+          [/معايا طفل|معايا صغير|طفلي تعب|الطفل ضاع/g,'طفل مرافق'],
+          [/معايا مريض|المرافق مريض|الوالد مريض|الوالدة مريضة/g,'مرافق مريض'],
+          [/نسيت النية|ما نويتش|ما درتش النية/g,'نية الاحرام'],
+          [/لبست المخيط|لبست سروال وانا محرم|درت عطر وانا محرم/g,'محظورات الاحرام'],
+          [/ما عنديش وضوء|راحلي الوضوء|انتقض وضوئي/g,'انتقاض الوضوء'],
+          [/دخل وقت الصلاة|سمعت الاذان|الصلاة حضرت/g,'وقت الصلاة'],
+          [/نقدر نطلع بالكرسي|نستعمل كرسي|نحتاج كرسي متحرك/g,'كرسي متحرك'],
+          [/وين نلقى الماء|ما لقيتش زمزم|ماء زمزم/g,'زمزم'],
+          [/واش نقول|وش نقول|شنو نقول|ماذا اقول/g,'ماذا اقول'],
+          [/قداه يلزمني|شحال يلزمني|كم يلزمني/g,'كم'],
+          [/ما فهمتش قصدك|ما فهمتش الجواب|الجواب ما فهمتوش/g,'لم افهم'],
+          [/هل هذا صحيح|صح ولا لا|هذا صح/g,'هل هذا صحيح']
+        );
         for(var i=0;i<phrases.length;i++) value=value.replace(phrases[i][0],phrases[i][1]);
         return value.replace(/\s+/g,' ').trim();
       }
@@ -7425,11 +7465,20 @@
         var list=steps[lang]||steps.ar, index=Math.max(0,Math.min(4,(Number(stage)||1)-1));
         return {stage:Math.min(5,index+2),title:list[index][0],body:list[index][1]};
       }
+      function assistantFindContext() {
+        for(var i=assistantHistory.length-1;i>=0;i--){
+          var entry=assistantHistory[i];
+          if(entry && (entry.item || entry.stage)) return entry;
+        }
+        return null;
+      }
       function assistantAnswerSingle(q) {
         var item=assistantMatch(q), lang=state.lang, answer;
-        var follow=assistantNormalize(q), last=assistantHistory[assistantHistory.length-1];
+        var follow=assistantNormalize(q), last=assistantHistory[assistantHistory.length-1], context=assistantFindContext();
+        var contextualFollow=/^(واذا|اذا|ولو|وكي|كي|نسيت|واذا نسيت|اذا نسيت|واذا صار|اذا صرا|لوكان|هل لازم|نقدر|واش اذا|وش اذا|وهل|واذا كان|واذا كانت|طيب|تمام|يعني|علاش|علاه|كيف|كيفاه|وضح|اشرح|زيد|بسط|اختصر|ما فهمتش|مفهمتش|عاود|ومن بعد|وش من بعد|واش من بعد|وبعدها|بعدها|ثم|والخطوة التالية|next|what next|et apres|ensuite)/.test(follow);
+        if(context && (!last || (!last.item && !last.stage)) && contextualFollow) last=context;
         var asksNext=/^(ومن بعد|وش من بعد|واش من بعد|وبعدها|بعدها|ثم|والخطوة التالية|الخطوه التاليه|next|what next|et apres|ensuite)$/.test(follow);
-        var asksContext=/^(واذا|اذا|ولو|وكي|كي|نسيت|واذا نسيت|اذا نسيت|واذا صار|اذا صرا|لوكان|هل لازم|نقدر|واش اذا|وش اذا)/.test(follow);
+        var asksContext=/^(واذا|اذا|ولو|وكي|كي|نسيت|واذا نسيت|اذا نسيت|واذا صار|اذا صرا|لوكان|هل لازم|نقدر|واش اذا|وش اذا|وهل|واذا كان|واذا كانت|طيب|يعني)/.test(follow);
         if(last && asksNext && last.stage) {
           var next=assistantNextStep(last.stage,lang);
           var msg=lang==='fr'?'Étape suivante : ':lang==='en'?'Next step: ':'الخطوة الجاية: ';
@@ -7437,7 +7486,7 @@
           assistantAppend('<p><strong>'+escapeHtml(msg+next.title)+'</strong></p><p>'+escapeHtml(next.body)+'</p><div class="assistant-actions"><button type="button" data-assistant-stage="'+next.stage+'">'+escapeHtml(assistantText('stage'))+'</button></div>','bot');
           return;
         }
-        if(last && !item && asksContext) item=assistantMatch(last.q+' '+q);
+        if(last && !item && (asksContext || (contextualFollow && assistantTokens(q).length<=5))) item=assistantMatch(last.q+' '+q);
         var followMore=/^(وضح|زيد وضح|اشرح|فصل|علاش|علاه|لماذا|كيفاش|كيف|زيد|زيدلي شرح|زيد فسر|فسرلي|فهمني اكثر|ما فهمتش|مفهمتش|عاود شرح|بالتفصيل|شرح اكثر|more|explain|pourquoi|explique|وهذا|وهذي|وهي|وهو|كيف نديرها|كيف ندير هذا|واش معناه|وش معناها|يعني|زيد مثال|اعطيني مثال|مثال)$/.test(follow);
         var followSimple=/^(بسّط|بسط|اختصر|simplify|simplifier|بكلمات بسيطة|بلا تعقيد)$/.test(follow);
         if(last && (followMore||followSimple)){
@@ -7458,7 +7507,12 @@
           assistantAppend('<p>'+escapeHtml(answer)+'</p><span class="assistant-source"><strong>'+escapeHtml(assistantText('source'))+':</strong> '+escapeHtml(item.source)+'</span><div class="assistant-actions"><button type="button" data-assistant-action="more" data-assistant-history="'+historyIndex+'">'+escapeHtml(assistantText('more'))+'</button><button type="button" data-assistant-action="simple" data-assistant-history="'+historyIndex+'">'+escapeHtml(assistantText('simple'))+'</button><button type="button" data-assistant-stage="'+item.stage+'">'+escapeHtml(assistantText('stage'))+'</button></div>','bot');
         } else {
           var unknown=assistantText('unknown');
-          assistantAppend('<p>'+escapeHtml(unknown)+'</p>','bot'); assistantHistory.push({q:q,answer:unknown,item:null});
+          var clarification=lang==='ar'
+            ? 'باش نفهمك مليح: السؤال يخص أي مرحلة أو واش صرا بالضبط؟ اكتبلي التفاصيل بلا معلومات شخصية. إذا كانت حالة صحية أو مسألة فقهية خاصة، اسأل المرشد المؤهل مباشرة.'
+            : lang==='fr'
+              ? 'Pour mieux comprendre : de quelle étape ou de quelle situation parlez-vous ? Évitez les données personnelles. Pour un cas médical ou religieux particulier, consultez directement un référent qualifié.'
+              : 'To understand better: which stage or situation do you mean? Avoid sharing personal data. For a medical or specific religious ruling, contact a qualified guide directly.';
+          assistantAppend('<p>'+escapeHtml(unknown)+'</p><p>'+escapeHtml(clarification)+'</p>','bot'); assistantHistory.push({q:q,answer:unknown,item:null});
         }
       }
       function assistantSplitIntents(question) {
