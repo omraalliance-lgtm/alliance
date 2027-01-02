@@ -2977,6 +2977,7 @@
 
 
     /* Stage 1: visual-only preparation journey, scoped to the pre-ihram screen. */
+    .stage-panel:has(.prep-journey)>.stage-photo{display:none!important}
     .stage-panel:has(.prep-journey) .stage-grid{grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr);gap:22px;align-items:start}
     .stage-panel:has(.prep-journey) .stage-grid>.card{border:1px solid rgba(103,129,152,.19);border-radius:26px;padding:clamp(17px,2.5vw,28px);background:linear-gradient(155deg,var(--bg-surface),color-mix(in srgb,var(--bg-highlight) 42%,var(--bg-surface)));box-shadow:0 16px 42px rgba(0,44,81,.055)}
     .stage-panel:has(.prep-journey) .stage-grid>.card:first-child{border-top:3px solid #9CE7B0}
@@ -2993,7 +2994,7 @@
     .prep-journey:has(.prep-step:nth-of-type(2).is-checked) .prep-journey-track:after{width:66.666%}
     .prep-journey:has(.prep-step:nth-of-type(3).is-checked) .prep-journey-track:after{width:100%}
     .prep-journey-node{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:var(--bg-surface);border:2px solid #9BABBA;color:var(--text-secondary);font-size:.67rem;font-weight:850;box-shadow:0 0 0 5px var(--bg-surface);transition:all .3s ease}
-    .prep-step{position:relative;overflow:hidden;border:1px solid rgba(103,129,152,.2);border-radius:19px;background:var(--bg-surface);margin:0 0 11px;transition:border-color .25s ease,box-shadow .25s ease,background .25s ease}
+    .prep-step{display:block;padding:0;position:relative;overflow:hidden;border:1px solid rgba(103,129,152,.2);border-radius:19px;background:var(--bg-surface);margin:0 0 11px;transition:border-color .25s ease,box-shadow .25s ease,background .25s ease}
     .prep-step[open]{border-color:rgba(103,129,152,.45);box-shadow:0 10px 27px rgba(0,44,81,.075);background:color-mix(in srgb,var(--bg-highlight) 34%,var(--bg-surface))}
     .prep-step.is-checked{border-color:rgba(80,160,120,.42)}
     .prep-step-summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:70px;padding:14px 16px;cursor:pointer;user-select:none}
@@ -4956,6 +4957,7 @@
         }).join('');
 
         return '<div class="stage-panel">' +
+          renderStagePhoto(1) +
           renderStageHeader(1) +
           '<div class="stage-grid">' +
             '<section class="card" aria-label="' + escapeHtml(s1.sec1Title) + '">' +
