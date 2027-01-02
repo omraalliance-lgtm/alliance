@@ -5080,10 +5080,10 @@
 
 
       function prepStagePhoto(kind){
+        if (kind === 'ihram') return prepCharactersVisual('choice-man', 'man');
         var photos = {
           water:{src:'https://upload.wikimedia.org/wikipedia/commons/4/4b/Ablution_Kettle_1.jpg',alt:'إناء ماء للاستعداد للطهارة',caption:'الاستعداد والتنظف بالماء',credit:'الصورة: Salifu Wumpini Hussein · CC BY-SA 4.0'},
-          perfume:{src:'https://upload.wikimedia.org/wikipedia/commons/b/b2/Perfume_Bottles.JPG',alt:'قوارير عطر',caption:'التطيب قبل نية الإحرام',credit:'الصورة: Angela Andriot / Vetiver Aromatics · CC BY-SA 3.0'},
-          ihram:{src:'https://upload.wikimedia.org/wikipedia/commons/d/d6/Ihram_for_umrah.JPG',alt:'رجل بلباس الإحرام ويداه مرتاحتان إلى جانبيه',caption:'لباس الإحرام والرجل يداه إلى جانبيه',credit:'الصورة: Rammaum · CC BY-SA 3.0'}
+          perfume:{src:'https://upload.wikimedia.org/wikipedia/commons/b/b2/Perfume_Bottles.JPG',alt:'قوارير عطر',caption:'التطيب قبل نية الإحرام',credit:'الصورة: Angela Andriot / Vetiver Aromatics · CC BY-SA 3.0'}
         };
         var p=photos[kind];
         return '<figure class="prep-stage-photo prep-stage-photo-' + kind + '"><img src="' + p.src + '" alt="' + p.alt + '" loading="eager" decoding="async"><figcaption><strong>' + p.caption + '</strong><small>' + p.credit + '</small></figcaption></figure>';
