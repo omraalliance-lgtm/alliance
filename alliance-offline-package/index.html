@@ -6883,7 +6883,8 @@
           [/نغسل روحي|ندوش|نستحم/g,'اغتسال'],[/نلمس|نبوس|نقبل/g,'استلام'],
           [/نضيع|تلفت|ما لقيتش المجموعة|تفرقت عن المجموعة/g,'ضياع'],[/نوصل|نجي|وصلت/g,'وصول'],
           [/نطوف|ندور|نلف حول الكعبه/g,'طواف'],[/نسعى|نمشي بين الصفا والمروه/g,'سعي'],[/نعتمر|ندير عمره|نقوم بعمره/g,'عمرة'],[/المناسك/g,'عمرة'],
-          [/الحجر لكحل|الحجر لكحل|الحجر الاسود الشريف/g,'الحجر الاسود'],[/ماء زمزم|ما زمزم/g,'زمزم'],[/بيت الله|الكعبه المشرفه/g,'الكعبه'],[/المسعى/g,'سعي'],[/الطواف حول الكعبه/g,'طواف'],[/نقص اظافري|نقلم اظافري/g,'اظافر'],[/الحيض|الدوره الشهريه/g,'حيض'],[/راني حايضه|جاتني الدوره/g,'حيض'],[/كبير في السن|عجوز|شيخ كبير/g,'كبير السن'],[/كرسي متحرك|كرسي بعجلات/g,'كرسي متحرك']
+          [/الحجر لكحل|الحجر لكحل|الحجر الاسود الشريف|الحجر السود/g,'الحجر الاسود'],[/ماء زمزم|ما زمزم|ماء البير/g,'زمزم'],[/بيت الله|الكعبه المشرفه|البيت الحرام/g,'الكعبه'],[/المسعى|المسعا/g,'سعي'],[/الطواف حول الكعبه|ندور على الكعبه|ندور فالكعبه/g,'طواف'],[/نقص اظافري|نقلم اظافري/g,'اظافر'],[/الحيض|الدوره الشهريه|جاتني العاده/g,'حيض'],[/راني حايضه|جاتني الدوره|انا في العاده/g,'حيض'],[/كبير في السن|عجوز|شيخ كبير|بابا كبير/g,'كبير السن'],[/كرسي متحرك|كرسي بعجلات|كرسي roue/g,'كرسي متحرك'],
+          [/ما فهمتش|مفهمتش|ما فهمت والو|راهي غامضه/g,'لم افهم'],[/بشحال|بقداه|قداش/g,'كم'],[/نروح|نطلع|نهبط|نتنقل/g,'تنقل'],[/الطوموبيل|السياره|الكار|الحافله/g,'نقل'],[/الفندق|اوتيل|الاوطيل/g,'سكن'],[/السخانة|السخون|الحراره/g,'حر'],[/برد|السقعه/g,'برد'],[/ضاعتلي|ضيعت|ضاعلي/g,'ضياع'],[/سرقتلي|تسرقلي/g,'سرقه'],[/مريض|مرضت|توجعني|الوجع/g,'مرض'],[/نسايت|نسيت|ما نتفكرش/g,'نسيان'],[/غلطت|درته بالغلط|بالغلط/g,'خطا'],[/نعاود|نعيد|نرجع ندير/g,'اعاده'],[/ممنوع|ما يجوزش|حرام/g,'حكم'],[/واجب|لازم|ضروري/g,'وجوب'],[/سنة|مستحب|مستحبه/g,'استحباب']
         ];
         for(var i=0;i<phrases.length;i++) value=value.replace(phrases[i][0],phrases[i][1]);
         return value.replace(/\s+/g,' ').trim();
@@ -6909,8 +6910,12 @@
         return d+(i<a.length||j<b.length?1:0)<=1;
       }
       function assistantTokenHit(q,k) {
-        if(q===k || q.indexOf(k)===0 || k.indexOf(q)===0)return true;
-        return assistantEditDistanceOne(q,k);
+        if(q===k)return true;
+        // Match common Algerian Arabic word extensions and light spelling slips.
+        if(Math.min(q.length,k.length)>=4 && (q.indexOf(k)===0 || k.indexOf(q)===0))return true;
+        if(Math.min(q.length,k.length)>=5 && assistantEditDistanceOne(q,k))return true;
+        if(Math.min(q.length,k.length)>=7 && assistantEditDistanceOne(q.slice(0,-1),k.slice(0,-1)))return true;
+        return false;
       }
       function assistantMatch(q) {
         var normalized=assistantNormalize(q), queryTokens=assistantTokens(q);
@@ -6932,13 +6937,15 @@
             }
             var keyCoverage=hits/keyTokens.length;
             var queryCoverage=hits/queryTokens.length;
-            var score=(keyCoverage*58)+(queryCoverage*27)+(weighted/(keyTokens.length*2)*15);
-            if(hits>=2 && keyCoverage>=.5){if(score>itemBest || (score===itemBest && keyNorm.length>itemBestKeyLength)){itemBest=score;itemBestKeyLength=keyNorm.length;}}
-            else if(hits===1 && keyTokens.length===1 && queryTokens.length<=2){var singleScore=score*.82;if(singleScore>itemBest || (singleScore===itemBest && keyNorm.length>itemBestKeyLength)){itemBest=singleScore;itemBestKeyLength=keyNorm.length;}}
+            // Prefer answers covering the actual subject, not a single generic word.
+            var specificity=keyTokens.reduce(function(total,t){return total+(t.length>=5?1:0);},0)/keyTokens.length;
+            var score=(keyCoverage*55)+(queryCoverage*25)+(weighted/(keyTokens.length*2)*12)+(specificity*8);
+            if(hits>=2 && keyCoverage>=.45 && queryCoverage>=.22){if(score>itemBest || (score===itemBest && keyNorm.length>itemBestKeyLength)){itemBest=score;itemBestKeyLength=keyNorm.length;}}
+            else if(hits===1 && keyTokens.length===1 && queryTokens.length<=2 && keyTokens[0].length>=4){var singleScore=score*.78;if(singleScore>itemBest || (singleScore===itemBest && keyNorm.length>itemBestKeyLength)){itemBest=singleScore;itemBestKeyLength=keyNorm.length;}}
           }
           if(itemBest>bestScore || (itemBest===bestScore && itemBestKeyLength>bestKeyLength)){best=item;bestScore=itemBest;bestKeyLength=itemBestKeyLength;}
         }
-        return bestScore>=57?best:null;
+        return bestScore>=54?best:null;
       }
       function assistantAppend(html, who) {
         var box=document.getElementById('assistant-messages'); if(!box)return;
