@@ -3125,6 +3125,26 @@
     html.dark .prep-image-slot{background:linear-gradient(145deg,#142d40 0%,#173a37 55%,#0d2234 100%);border-color:rgba(204,214,222,.2);box-shadow:0 12px 32px rgba(0,0,0,.18)}
     @media(max-width:820px){.prep-image-slot{min-height:320px;aspect-ratio:16/9;max-height:420px;padding:5px;border-radius:16px}.prep-character-scene,.prep-character-art,.prep-3d-model{min-height:300px}}
     @media(prefers-reduced-motion:reduce){.prep-person,.prep-man-head,.prep-hair,.prep-man-arms,.prep-man-feet,.prep-ihram-wrap,.prep-cloth-edge,.prep-cloth-highlight,.prep-abaya-cloth,.prep-abaya-hem,.prep-abaya-fold,.prep-scene-glint{animation:none!important}}
+    /* Alliance Travel visual identity for the preparation scenes */
+    .prep-image-slot,.prep-gender-illustration,.prep-3d-scene{
+      background:radial-gradient(ellipse at 48% 24%,#dff5e7 0%,#c4f1cf 23%,#9babba 57%,#678198 78%,#002c51 100%)!important;
+      border-color:rgba(0,44,81,.22)!important
+    }
+    .prep-gender-illustration{display:block!important}
+    .prep-stage-photo{position:relative;width:100%;height:100%;min-height:400px;margin:0;overflow:hidden;border-radius:18px;background:linear-gradient(145deg,#002c51,#678198 58%,#9ce7b0);isolation:isolate}
+    .prep-stage-photo:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,44,81,.03) 35%,rgba(0,44,81,.82) 100%);pointer-events:none}
+    .prep-stage-photo img{display:block;width:100%;height:100%;min-height:400px;object-fit:cover;object-position:center;filter:saturate(.82) contrast(1.02)}
+    .prep-stage-photo-water img{object-position:center 58%}
+    .prep-stage-photo-perfume img{object-position:center 48%}
+    .prep-stage-photo-ihram img{object-position:center 38%}
+    .prep-stage-photo figcaption{position:absolute;z-index:2;inset-inline:18px;bottom:16px;display:flex;flex-direction:column;gap:5px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.3)}
+    .prep-stage-photo figcaption strong{font-size:1rem;font-weight:850}
+    .prep-stage-photo figcaption small{font-size:.66rem;opacity:.88;line-height:1.5}
+    .prep-gender-illustration .prep-stage-photo{min-height:112px;height:112px;border-radius:11px}
+    .prep-gender-illustration .prep-stage-photo img{min-height:112px}
+    .prep-gender-illustration .prep-stage-photo figcaption{inset-inline:7px;bottom:5px}
+    .prep-gender-illustration .prep-stage-photo figcaption strong{font-size:.62rem}
+    .prep-gender-illustration .prep-stage-photo figcaption small{display:none}
     /* 3D character stability + gentle inertial motion */
     .prep-3d-scene{position:relative!important;min-width:0!important;min-height:0!important}
     .prep-3d-model{display:block!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;opacity:1!important;visibility:visible!important;--poster-color:transparent}
@@ -5059,20 +5079,31 @@
       }
 
 
+      function prepStagePhoto(kind){
+        var photos = {
+          water:{src:'https://upload.wikimedia.org/wikipedia/commons/4/4b/Ablution_Kettle_1.jpg',alt:'إناء ماء للاستعداد للطهارة',caption:'الاستعداد والتنظف بالماء',credit:'الصورة: Salifu Wumpini Hussein · CC BY-SA 4.0'},
+          perfume:{src:'https://upload.wikimedia.org/wikipedia/commons/b/b2/Perfume_Bottles.JPG',alt:'قوارير عطر',caption:'التطيب قبل نية الإحرام',credit:'الصورة: Angela Andriot / Vetiver Aromatics · CC BY-SA 3.0'},
+          ihram:{src:'https://upload.wikimedia.org/wikipedia/commons/d/d6/Ihram_for_umrah.JPG',alt:'رجل بلباس الإحرام ويداه مرتاحتان إلى جانبيه',caption:'لباس الإحرام والرجل يداه إلى جانبيه',credit:'الصورة: Rammaum · CC BY-SA 3.0'}
+        };
+        var p=photos[kind];
+        return '<figure class="prep-stage-photo prep-stage-photo-' + kind + '"><img src="' + p.src + '" alt="' + p.alt + '" loading="eager" decoding="async"><figcaption><strong>' + p.caption + '</strong><small>' + p.credit + '</small></figcaption></figure>';
+      }
+
       function prepCharactersVisual(scene, requestedGender){
         var genderView = (requestedGender === 'man' || requestedGender === 'woman') ? requestedGender : (state.prepGender || 'none');
+        if (typeof scene === 'number') {
+          if (scene === 1) return prepStagePhoto('water');
+          if (scene === 2) return prepStagePhoto('perfume');
+          if (scene === 3 && genderView !== 'woman') return prepStagePhoto('ihram');
+        }
         if (genderView !== 'man' && genderView !== 'woman') {
           return '<div class="prep-character-scene prep-3d-empty" role="status"><span>اختار رجل أو امرأة لعرض النموذج ثلاثي الأبعاد</span></div>';
         }
-        var isMan = genderView === 'man';
-        var modelSrc = isMan
-          ? 'https://cdn.mint.gg/owned-artifacts/1bbfd975b8a3b6ff07edfcdbce2eaa277c34ba3305350860fdf8b51526aecbc7'
-          : 'https://cdn.mint.gg/owned-artifacts/5b55e5e388b7e5b755f656a861e523b893d274d20009e45700fb92cfe007f0d8';
-        var modelLabel = isMan ? 'نموذج ثلاثي الأبعاد لرجل بلباس الإحرام' : 'نموذج ثلاثي الأبعاد لامرأة بعباءة وحجاب';
-        var posterSrc = isMan
-          ? 'https://mint.gg/free-3d-models/hajj-pilgrim-in-ihram.webp'
-          : 'https://mint.gg/free-3d-models/arab-woman-in-abaya.webp';
-        return '<div class="prep-character-scene prep-3d-scene prep-view-' + genderView + '" role="group" aria-label="' + modelLabel + '">' +
+        if (scene === 'choice-man') return prepStagePhoto('ihram');
+        var modelSrc = 'https://cdn.mint.gg/owned-artifacts/5b55e5e388b7e5b755f656a861e523b893d274d20009e45700fb92cfe007f0d8';
+        var modelLabel = 'نموذج ثلاثي الأبعاد لامرأة بعباءة وحجاب';
+        var posterSrc = 'https://mint.gg/free-3d-models/arab-woman-in-abaya.webp';
+        return '<div class="prep-character-scene prep-3d-scene prep-view-woman" role="group" aria-label="' + modelLabel + '">' +
           '<model-viewer class="prep-3d-model" src="' + modelSrc + '" poster="' + posterSrc + '" alt="' + modelLabel + '" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="1.2" shadow-softness="0.9" exposure="1.05" tone-mapping="aces" environment-image="neutral" camera-orbit="0deg 75deg auto" camera-target="auto auto auto" field-of-view="30deg" auto-rotate rotation-per-second="4deg" loading="eager" reveal="auto" disable-zoom>' +
           '<span slot="progress-bar" class="prep-3d-progress">جارٍ تحميل المجسم…</span>' +
           '</model-viewer>' +
