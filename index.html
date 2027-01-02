@@ -6870,6 +6870,39 @@
           .replace(/[ًٌٍَُِّْـ]/g,'')
           .replace(/[؟?!.,،؛:()[\]{}"'`]/g,' ')
           .replace(/[ــ]/g,'').replace(/\s+/g,' ').trim();
+        // Understand common Algerian Darija written in Latin characters and Arabizi.
+        var franco=[
+          [/\\b(ma\\s*fhemtch|mafhemtch)\\b/g,' لم افهم '],
+          [/\\b(kifach|kifah|kifash|kif)\\b/g,' كيف '],
+          [/\\b(wach|wesh|wech|wash)\\b/g,' واش '],
+          [/\\b(win|wine|fin|fayn)\\b/g,' وين '],
+          [/\\b(3lach|3lah|3leche)\\b/g,' علاش '],
+          [/\\b(chhal|ch7al|9adeh|9adah|9ach)\\b/g,' شحال '],
+          [/\\b(nheb|n7eb|nhab|hab|habe)\\b/g,' نحب '],
+          [/\\b(rani|rana|rak|raki|rah)\\b/g,' راني '],
+          [/\\b(ndir|n3mel|na3mel)\\b/g,' ندير '],
+          [/\\b(nroh|neroh|rouh)\\b/g,' نروح '],
+          [/\\b(bezaf|bzzaf|bezzaf)\\b/g,' بزاف '],
+          [/\\b(dork|drwk|derwek|doka)\\b/g,' درك '],
+          [/\\b(ma3lich|m3lich|m3lish)\\b/g,' معليش '],
+          [/\\b(saha|sa7a|sahit)\\b/g,' صحيت '],
+          [/\\b(3andi|3ndi|andi)\\b/g,' عندي '],
+          [/\\b(khater|5ater|3la khater)\\b/g,' خاطر '],
+          [/\\b(7ram|haram)\\b/g,' حرام '],
+          [/\\b(7lal|halal)\\b/g,' حلال '],
+          [/\\b(omra|3omra|3umra)\\b/g,' عمرة '],
+          [/\\b(tawaf|tawaf)\\b/g,' طواف '],
+          [/\\b(sa3y|saei|sa3i)\\b/g,' سعي '],
+          [/\\b(ihram|i7ram)\\b/g,' احرام '],
+          [/\\b(mi9at|miqat|mi2at)\\b/g,' ميقات '],
+          [/\\b(makka|makkah|mekka)\\b/g,' مكة '],
+          [/\\b(madina|medina)\\b/g,' المدينة '],
+          [/\\b(dua|do3a|dou3a)\\b/g,' دعاء '],
+          [/\\b(wodo|wudu|wdou)\\b/g,' وضوء '],
+          [/\\b(sb3a|seb3a|sba3a)\\b/g,' سبعة '],
+          [/\\b(chwiya|chweya|chouia)\\b/g,' شوية ']
+        ];
+        for(var fi=0;fi<franco.length;fi++) value=value.replace(franco[fi][0],franco[fi][1]);
         var phrases=[
           [/واش من|وش من/g,'اي'],[/واش هو|وش هو|واش هي|وش هي/g,'ما'],[/واش ندير|وش ندير|واش نعمل|وش نعمل/g,'ماذا افعل'],
           [/كيفاش|كيفاه|كفاش|كفاه/g,'كيف'],[/وين|فين|فوين/g,'اين'],[/علاش|علاه/g,'لماذا'],
@@ -6932,11 +6965,20 @@
       function assistantEditDistanceOne(a,b) {
         if(a===b)return true;
         if(Math.abs(a.length-b.length)>1 || Math.min(a.length,b.length)<5)return false;
+        // Accept one missing/extra character or one adjacent-key transposition.
+        if(a.length===b.length){
+          for(var p=0;p<a.length-1;p++){
+            if(a[p]!==b[p]){
+              return a[p]===b[p+1] && a[p+1]===b[p] && a.slice(p+2)===b.slice(p+2) && a.slice(0,p)===b.slice(0,p);
+            }
+          }
+          return false;
+        }
         var i=0,j=0,d=0;
         while(i<a.length && j<b.length){
           if(a[i]===b[j]){i++;j++;continue;}
           if(++d>1)return false;
-          if(a.length>b.length)i++; else if(b.length>a.length)j++; else {i++;j++;}
+          if(a.length>b.length)i++; else j++;
         }
         return d+(i<a.length||j<b.length?1:0)<=1;
       }
@@ -7022,8 +7064,8 @@
       function assistantAnswerSingle(q) {
         var item=assistantMatch(q), lang=state.lang, answer;
         var follow=assistantNormalize(q), last=assistantHistory[assistantHistory.length-1];
-        var followMore=/^(وضح|زيد وضح|اشرح|فصل|علاش|علاه|لماذا|كيفاش|كيف|زيد|زيدلي شرح|زيد فسر|فسرلي|فهمني اكثر|ما فهمتش|مفهمتش|عاود شرح|بالتفصيل|شرح اكثر|more|explain|pourquoi|explique)$/.test(follow);
-        var followSimple=/^(بسّط|بسط|اختصر|simplify|simplifier)$/.test(follow);
+        var followMore=/^(وضح|زيد وضح|اشرح|فصل|علاش|علاه|لماذا|كيفاش|كيف|زيد|زيدلي شرح|زيد فسر|فسرلي|فهمني اكثر|ما فهمتش|مفهمتش|عاود شرح|بالتفصيل|شرح اكثر|more|explain|pourquoi|explique|وهذا|وهذي|وهي|وهو|ومن بعد|وبعدها|ثم|كيف نديرها|كيف ندير هذا|واش معناه|وش معناها|يعني|زيد مثال|اعطيني مثال|مثال)$/.test(follow);
+        var followSimple=/^(بسّط|بسط|اختصر|simplify|simplifier|بكلمات بسيطة|بلا تعقيد)$/.test(follow);
         if(last && (followMore||followSimple)){
           if(!last.item){
             assistantAppend('<p>'+escapeHtml(lang==='ar'?'ما عنديش جواب سابق موثوق نزيد نفصّله. اكتب السؤال بطريقة أخرى أو حدّد المرحلة.':lang==='fr'?'Je n’ai pas de réponse précédente fiable à détailler.':'There is no reliable previous answer to expand. Please rephrase the question.')+'</p>','bot');
@@ -7048,7 +7090,7 @@
       function assistantSplitIntents(question) {
         var parts=String(question||'')
           .replace(/\r/g,'\n')
-          .split(/\n+|[؟?!;؛]+|\s+(?:وزيد|وثاني|واذا|وإذا|وكيف|ومن بعد)\s+/i);
+          .split(/\n+|[؟?!;؛،,]+|\s+(?:وزيد|وثاني|واذا|وإذا|وكيف|ومن بعد|ومن جهة اخرى|زيادة على ذلك)\s+/i);
         var clean=[];
         for(var i=0;i<parts.length;i++){
           var part=parts[i].trim().replace(/^[،,\s]+|[،,\s]+$/g,'');
