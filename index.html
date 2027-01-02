@@ -6675,13 +6675,13 @@
       function assistantMatch(q) {
         var normalized=assistantNormalize(q), queryTokens=assistantTokens(q);
         if(queryTokens.length===0)return null;
-        var best=null,bestScore=0;
+        var best=null,bestScore=0,bestKeyLength=0;
         for(var i=0;i<assistantKnowledge.length;i++){
-          var item=assistantKnowledge[i], itemBest=0;
+          var item=assistantKnowledge[i], itemBest=0,itemBestKeyLength=0;
           for(var j=0;j<item.keys.length;j++){
             var keyNorm=assistantNormalize(item.keys[j]), keyTokens=assistantTokens(item.keys[j]);
             if(keyNorm.length>5 && (normalized.indexOf(keyNorm)!==-1 || keyNorm.indexOf(normalized)!==-1 && normalized.length>5)){
-              itemBest=Math.max(itemBest,100); continue;
+              if(100>itemBest || keyNorm.length>itemBestKeyLength){itemBest=100;itemBestKeyLength=keyNorm.length;} continue;
             }
             if(!keyTokens.length)continue;
             var hits=0,weighted=0;
@@ -6693,10 +6693,10 @@
             var keyCoverage=hits/keyTokens.length;
             var queryCoverage=hits/queryTokens.length;
             var score=(keyCoverage*58)+(queryCoverage*27)+(weighted/(keyTokens.length*2)*15);
-            if(hits>=2 && keyCoverage>=.5)itemBest=Math.max(itemBest,score);
-            else if(hits===1 && keyTokens.length===1 && queryTokens.length<=2)itemBest=Math.max(itemBest,score*.82);
+            if(hits>=2 && keyCoverage>=.5){if(score>itemBest || (score===itemBest && keyNorm.length>itemBestKeyLength)){itemBest=score;itemBestKeyLength=keyNorm.length;}}
+            else if(hits===1 && keyTokens.length===1 && queryTokens.length<=2){var singleScore=score*.82;if(singleScore>itemBest || (singleScore===itemBest && keyNorm.length>itemBestKeyLength)){itemBest=singleScore;itemBestKeyLength=keyNorm.length;}}
           }
-          if(itemBest>bestScore){best=item;bestScore=itemBest;}
+          if(itemBest>bestScore || (itemBest===bestScore && itemBestKeyLength>bestKeyLength)){best=item;bestScore=itemBest;bestKeyLength=itemBestKeyLength;}
         }
         return bestScore>=57?best:null;
       }
