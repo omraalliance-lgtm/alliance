@@ -2083,6 +2083,19 @@
     .offline-learn-visual{min-height:142px;display:grid;place-items:center;padding:14px;border-radius:16px;background:radial-gradient(ellipse at center,#e1eee9,#f5f8f6 72%);overflow:hidden}
     .offline-learn-visual .offline-kaaba-cube{width:78px;height:78px}
     .offline-learn-visual .offline-kaaba-cube span{box-shadow:inset 0 17px 0 #d3b76c}
+    .offline-kaaba-scene .offline-kaaba-cube{width:78px;height:78px}
+    .offline-kaaba-scene .offline-kaaba-cube span{background:#123047;border:1px solid rgba(211,183,108,.75);box-shadow:inset 0 16px 0 #d3b76c}
+    .offline-kaaba-scene .offline-kaaba-cube span:nth-child(1){transform:translateZ(39px)}
+    .offline-kaaba-scene .offline-kaaba-cube span:nth-child(2){transform:rotateY(90deg) translateZ(39px)}
+    .offline-kaaba-scene .offline-kaaba-cube span:nth-child(3){transform:rotateY(180deg) translateZ(39px)}
+    .offline-kaaba-scene .offline-kaaba-cube span:nth-child(4){transform:rotateY(-90deg) translateZ(39px)}
+    .offline-kaaba-scene .offline-kaaba-cube span:nth-child(5){transform:rotateX(90deg) translateZ(39px);background:#173a4d}
+    .offline-kaaba-scene .offline-kaaba-cube span:nth-child(6){transform:rotateX(-90deg) translateZ(39px);background:#102b40}
+    .offline-learn-orbit{position:absolute;width:174px;height:54px;border:2px dashed rgba(43,128,105,.45);border-radius:50%;transform:rotate(-16deg);animation:offlineOrbit 8s linear infinite;pointer-events:none}
+    @keyframes offlineOrbit{to{transform:rotate(344deg)}}
+    .offline-saee-track:after{content:"";position:absolute;inset-inline-start:20%;top:calc(50% - 6px);width:12px;height:12px;border-radius:50%;background:#002c51;border:2px solid white;box-shadow:0 2px 8px rgba(0,44,81,.25);animation:saeeJourney 4s ease-in-out infinite alternate}
+    @keyframes saeeJourney{to{inset-inline-start:76%}}
+    @media(prefers-reduced-motion:reduce){.offline-learn-orbit,.offline-saee-track:after{animation:none}}
     .offline-learn-copy{padding:14px;border:1px solid var(--border-hairline);border-radius:14px;background:var(--bg-surface);line-height:1.85}
     .offline-learn-copy h3{margin:0 0 8px;font-size:1.1rem}
     .offline-learn-copy p{margin:7px 0}
