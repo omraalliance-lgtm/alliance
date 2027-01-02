@@ -6865,14 +6865,15 @@
         return clean.length?clean:[String(question||'').trim()];
       }
       function assistantAnswer(q) {
-        var intents=assistantSplitIntents(q), seen=[], matched=[];
+        var intents=assistantSplitIntents(q), matched=[], matchedCount=0;
         if(intents.length>1){
           for(var i=0;i<intents.length;i++){
             var item=assistantMatch(intents[i]);
-            if(item && seen.indexOf(item)<0){seen.push(item);matched.push({question:intents[i],item:item});}
+            matched.push({question:intents[i],item:item});
+            if(item)matchedCount++;
           }
-          if(matched.length>1){
-            assistantAppend('<div class="assistant-detail-heading">قسمت سؤالك إلى '+matched.length+' نقاط باش نجاوبك بدقة:</div>','bot');
+          if(matchedCount>0){
+            assistantAppend('<div class="assistant-detail-heading">قسمت سؤالك إلى '+intents.length+' نقاط باش نجاوبك بدقة:</div>','bot');
             for(var j=0;j<matched.length;j++){
               assistantAppend('<div class="assistant-detail"><strong>'+escapeHtml(matched[j].question)+'</strong></div>','bot');
               assistantAnswerSingle(matched[j].question);
