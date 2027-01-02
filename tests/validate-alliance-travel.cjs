@@ -53,7 +53,7 @@ const progressFunction = (html.match(/function updateProgressUI\(\) \{([\s\S]*?)
 assert.match(progressFunction, /renderStageMeters\(meterData\)/, 'Progress refresh must render the five stage meters');
 
 // FoldSend is a local UI animation; it must resolve through the local assistant.
-const foldSendFunction = (html.match(/function assistantRunFoldSend\\(question\\)\\s*\\{([\s\S]*?)\n      \}/) || [])[1] || '';
+const foldSendFunction = (html.match(/function assistantRunFoldSend\(question\)\s*\{([\s\S]*?)\n      \}/) || [])[1] || '';
 assert.ok(foldSendFunction, 'Expected the FoldSend interaction');
 for (const state of ["'fold'", "'wait'", "'fly'", "'done'", "'error'"]) {
   assert.ok(foldSendFunction.includes(state), 'FoldSend must include state ' + state);
