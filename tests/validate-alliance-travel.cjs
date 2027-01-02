@@ -29,8 +29,8 @@ assert.match(html, /function toDigits\(num\)[\s\S]{0,260}\['0', '1', '2', '3', '
 assert.equal((html.match(/renderStagePhoto\([1-5]\)/g) || []).length, 5, 'Each of the five Umrah stages must have its own photo');
 assert.match(html, /alliance-travel-offline-v8/, 'Readiness check must use current offline cache version');
 assert.match(sw, /alliance-travel-offline-v8/, 'Main service worker cache version must be current');
-assert.match(sw, /upload\\.wikimedia\\.org/, 'Preparation photos must be eligible for offline caching');
-assert.match(html, /Ablution_Kettle_1\\.jpg[\\s\\S]*Perfume_Bottles\\.JPG[\\s\\S]*Ihram_for_umrah\\.JPG/, 'Preparation photos must be included in offline cache requests');
+assert.match(sw, /upload\.wikimedia\.org/, 'Preparation photos must be eligible for offline caching');
+assert.match(html, /Ablution_Kettle_1\.jpg[\s\S]*Perfume_Bottles\.JPG[\s\S]*Ihram_for_umrah\.JPG/, 'Preparation photos must be included in offline cache requests');
 assert.match(offlineSw, /alliance-travel-offline-v8/, 'Offline package service worker cache version must be current');
 assert.equal(offlineHtml, html, 'Offline package HTML must match the published app');
 assert.equal(offlineSw, sw, 'Offline package service worker must match the published app');
