@@ -41,6 +41,13 @@ assert.ok((quizBlock.match(/\{q:/g) || []).length >= 20, 'Expected at least 20 q
 assert.ok((audioBlock.match(/\['/g) || []).length >= 30, 'Expected at least 30 audio texts');
 assert.match(html, /assistantBuildQuestionIndex/);
 assert.match(html, /function assistantNormalize/);
+assert.match(html, /function assistantFindContext/);
+assert.match(html, /contextualFollow/);
+assert.match(html, /assistantFindContext\(\)/);
+assert.match(html, /ضياع المجموعة/);
+assert.match(html, /نسيان عدد الاشواط/);
+assert.match(html, /تجاوز الميقات/);
+assert.match(html, /تعب شديد/);
 
 // Stage meters must be driven by the five real Umrah progress states.
 const meterFunction = (html.match(/function getStageMeterData\(\) \{([\s\S]*?)\n      \}/) || [])[1] || '';
