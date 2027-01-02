@@ -2,24 +2,24 @@
 
 آخر تحديث توثيقي: 2027-01-02  
 الفرع الأساسي: `main`  
-آخر commit تم التحقق منه: `26ea9a073fe6f0e765806b79ccaa0950e23b9edb`
+آخر إصدار تم التحقق منه: Cache `alliance-travel-offline-v8`
 
 ## ما تم إنجازه والتحقق منه في المستودع
 
 - واجهة التطبيق الأساسية ونسخة `alliance-offline-package/index.html` متطابقتان.
-- ملفا Service Worker الأساسي ونسخة Offline متطابقان ويستخدمان Cache `alliance-travel-offline-v7`.
+- ملفا Service Worker الأساسي ونسخة Offline متطابقان ويستخدمان Cache `alliance-travel-offline-v8`.
 - عدّادات المراحل الخمس تقرأ تقدم كل مرحلة من بيانات التطبيق: الإحرام، الطواف، المقام وزمزم، السعي، والحلق أو التقصير.
 - الشريط العلوي للتقدم يدعم اتجاه RTL وLTR.
 - المساعد المحلي يدعم قاعدة معرفة ومطابقة لغوية وسياقاً لبعض أسئلة المتابعة؛ لا يزال مساعداً محلياً وليس نموذجاً سحابياً.
 - حركة FoldSend مرتبطة باستدعاء المساعد المحلي، ولا تعتمد على endpoint وهمي.
-- اختبار التحقق الآلي يفحص صياغة JavaScript، تطابق النسخ، Cache v7، اللغة والاتجاه، الأرقام الغربية، صور المراحل، محتوى الاختبار والصوت، وبنية عدّادات المراحل وحركة FoldSend.
+- اختبار التحقق الآلي يفحص صياغة JavaScript، تطابق النسخ، Cache v8، نطاقات صور Wikimedia، فحص عدد الصور المحفوظة فعلياً، اللغة والاتجاه، الأرقام الغربية، صور المراحل، محتوى الاختبار والصوت، وبنية عدّادات المراحل وحركة FoldSend.
 
 ## نتائج GitHub Actions لآخر commit
 
 Commit: `f4a70de040b72749c66cd539e5f753929c0b6d32`
 
-- Alliance Travel validation — **success**، run #57.
-- GitHub Pages build and deployment — **success**، run #208.
+- Alliance Travel validation — **success**، run `53348202988`.
+- GitHub Pages build and deployment — **success**، run `53348201837`.
 
 روابط النتائج:
 - [اختبار التحقق #52](https://github.com/omraalliance-lgtm/alliance/actions/runs/53315230042)
