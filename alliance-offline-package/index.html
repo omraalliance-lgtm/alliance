@@ -2901,7 +2901,26 @@
       .modal-backdrop,.modal-dialog{animation:none!important}
     }
 
-</style>
+
+    /* Clear modal: remove backdrop and glass blur while preserving the layout */
+    .modal-backdrop{
+      -webkit-backdrop-filter:none!important;
+      backdrop-filter:none!important;
+      background:rgba(0,24,45,.46)!important;
+      animation:alliance-modal-fade .22s ease both!important;
+    }
+    @keyframes alliance-modal-fade{from{opacity:0}to{opacity:1}}
+    .modal-dialog{
+      -webkit-backdrop-filter:none!important;
+      backdrop-filter:none!important;
+      background:var(--bg-surface)!important;
+    }
+    .modal-dialog *{filter:none}
+    @media(prefers-reduced-motion:reduce){
+      .modal-backdrop{animation:none!important}
+    }
+
+  </style>
 </head>
 <body>
   <div id="alliance-splash" aria-label="Alliance" role="presentation">
