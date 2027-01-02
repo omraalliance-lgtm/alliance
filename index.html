@@ -3105,7 +3105,6 @@
     .prep-abaya-cloth{transform-box:fill-box;transform-origin:50% 0%;animation:prepAbayaFlow 3.1s ease-in-out infinite}
     .prep-abaya-hem{transform-box:fill-box;transform-origin:50% 0%;animation:prepHem 3.1s ease-in-out infinite reverse}
     .prep-abaya-fold{animation:prepFoldGlow 3.8s ease-in-out infinite}
-    .prep-scene-glint{animation:prepGlint 3.5s ease-in-out infinite}
     @keyframes prepBodySway{0%,100%{translate:0 0;rotate:-.5deg}50%{translate:0 -2px;rotate:.6deg}}
     @keyframes prepHeadBalance{0%,100%{rotate:1deg}50%{rotate:-1deg}}
     @keyframes prepHairFlow{0%,100%{rotate:-4deg;translate:0 0}50%{rotate:5deg;translate:2px -1px}}
@@ -3116,7 +3115,6 @@
     @keyframes prepShine{0%,20%{opacity:0;translate:-35px 0}55%{opacity:.75}80%,100%{opacity:0;translate:35px 0}}
     @keyframes prepAbayaFlow{0%,100%{rotate:-.6deg;scale:1 1}50%{rotate:.7deg;scale:1.012 1}}
     @keyframes prepFoldGlow{0%,100%{opacity:.2}50%{opacity:.5}}
-    @keyframes prepGlint{0%,100%{opacity:.25}50%{opacity:.9}}
     html.dark .prep-image-slot{background:linear-gradient(145deg,#142d40 0%,#173a37 55%,#0d2234 100%);border-color:rgba(204,214,222,.2);box-shadow:0 12px 32px rgba(0,0,0,.18)}
     @media(max-width:820px){.prep-image-slot{min-height:190px;aspect-ratio:16/9;padding:5px;border-radius:16px}.prep-character-scene,.prep-character-art{min-height:180px}}
     @media(prefers-reduced-motion:reduce){.prep-person,.prep-man-head,.prep-hair,.prep-man-arms,.prep-man-feet,.prep-ihram-wrap,.prep-cloth-edge,.prep-cloth-highlight,.prep-abaya-cloth,.prep-abaya-hem,.prep-abaya-fold,.prep-scene-glint{animation:none!important}}
@@ -5032,7 +5030,7 @@
         var genderView = requestedGender || state.prepGender || 'none';
         var sceneLabel = genderView === 'man' ? 'رجل بلباس الإحرام في مشهد توضيحي متحرك' : genderView === 'woman' ? 'امرأة بلباس ساتر في مشهد توضيحي متحرك' : 'رسم توضيحي يظهر بعد اختيار رجل أو امرأة';
         return `<div class="prep-character-scene prep-view-${genderView}" role="img" aria-label="${escapeHtml(sceneLabel)}">
-          <svg viewBox="${genderView === 'man' ? '90 0 560 340' : genderView === 'woman' ? '225 0 560 340' : '0 0 760 340'}" class="prep-character-art" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <svg viewBox="${genderView === 'man' ? '-50 0 560 340' : genderView === 'woman' ? '225 0 560 340' : '0 0 760 340'}" class="prep-character-art" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <defs>
               <linearGradient id="${uid}-cloth" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#edf3f5"/><stop offset="1" stop-color="#c7d5de"/></linearGradient>
               <linearGradient id="${uid}-blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#678198"/><stop offset="1" stop-color="#002C51"/></linearGradient>
