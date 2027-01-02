@@ -3034,6 +3034,25 @@
       .prep-step-content{animation:none!important}
     }
 
+
+    /* Focused illustrated ihram scene: confined to stage one readiness cards */
+    .stage-panel:has(.prep-journey)>.stage-photo{display:none!important}
+    .prep-image-slot{display:grid;place-items:center;position:relative;min-height:205px;aspect-ratio:16/8.2;max-height:300px;padding:8px;border:1px solid rgba(103,129,152,.22);background:linear-gradient(145deg,#eef3f6,#e5f2eb 58%,#f4f7fa)}
+    .prep-character-scene{width:100%;height:100%;min-height:185px;overflow:hidden;border-radius:13px}
+    .prep-character-art{display:block;width:100%;height:100%;min-height:185px}
+    .prep-person{transform-box:fill-box;transform-origin:center bottom;animation:prepPersonFloat 3.8s ease-in-out infinite}
+    .prep-woman{animation-delay:-1.4s}
+    .prep-hair{transform-box:fill-box;transform-origin:50% 80%;animation:prepHairMove 2.2s ease-in-out infinite}
+    .prep-ihram-cloth{transform-box:fill-box;transform-origin:top center;animation:prepClothWave 2.7s ease-in-out infinite}
+    .prep-abaya-cloth{transform-box:fill-box;transform-origin:top center;animation:prepClothWave 3.2s ease-in-out infinite reverse}
+    .prep-scene-glint{animation:prepGlint 3.5s ease-in-out infinite}
+    @keyframes prepPersonFloat{0%,100%{translate:0 0}50%{translate:0 -3px}}
+    @keyframes prepHairMove{0%,100%{rotate:-2deg}50%{rotate:3deg}}
+    @keyframes prepClothWave{0%,100%{scale:1 1;translate:0 0}50%{scale:1.012 1;translate:0 1px}}
+    @keyframes prepGlint{0%,100%{opacity:.35}50%{opacity:.95}}
+    html.dark .prep-image-slot{background:linear-gradient(145deg,#142d40,#173a37 58%,#0d2234);border-color:rgba(204,214,222,.18)}
+    @media(max-width:820px){.prep-image-slot{min-height:175px;aspect-ratio:16/9;padding:5px}.prep-character-scene,.prep-character-art{min-height:165px}}
+    @media(prefers-reduced-motion:reduce){.prep-person,.prep-hair,.prep-ihram-cloth,.prep-abaya-cloth,.prep-scene-glint{animation:none!important}}
   </style>
 </head>
 <body>
@@ -4938,6 +4957,38 @@
           '</figure>';
       }
 
+
+      function prepCharactersVisual(scene){
+        var pose=scene===2?'M0 0 4 -8 8 0':'M0 0 0 0 0 0';
+        return '<div class="prep-character-scene" role="img" aria-label="رجل بلباس الإحرام وامرأة بلباس ساتر، برسوم متحركة هادئة">' +
+          '<svg viewBox="0 0 760 300" class="prep-character-art" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+          '<defs><linearGradient id="prep-cloth-'+scene+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".98"/><stop offset=".52" stop-color="#e9f0f3"/><stop offset="1" stop-color="#cbd8df"/></linearGradient><linearGradient id="prep-abaya-'+scene+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#678198"/><stop offset="1" stop-color="#002C51"/></linearGradient><linearGradient id="prep-skin-'+scene+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#dca77e"/><stop offset="1" stop-color="#a96e4b"/></linearGradient></defs>' +
+          '<ellipse cx="380" cy="270" rx="265" ry="17" fill="#678198" opacity=".12"/>' +
+          '<g class="prep-person prep-man" transform="translate(235 16)">' +
+          '<ellipse cx="0" cy="38" rx="23" ry="27" fill="url(#prep-skin-'+scene+')"/><path class="prep-hair" d="M-22 29 Q-19 4 2 10 Q22 9 24 29 L17 24 Q5 17 -7 24 L-18 35Z" fill="#263746"/>' +
+          '<path d="M-25 67 Q-47 72 -55 102 L-43 151 Q-37 167 -25 173 L-31 237 L-9 237 L0 177 L10 237 L32 237 L25 172 Q42 160 48 137 L42 99 Q35 74 22 68Z" fill="url(#prep-skin-'+scene+')"/>' +
+          '<path d="M-28 68 Q-4 54 25 68 L44 111 L23 135 L0 119 L-23 136 L-44 111Z" fill="url(#prep-cloth-'+scene+')" stroke="#b9c8d1" stroke-width="2"/>' +
+          '<path class="prep-ihram-cloth" d="M-39 118 Q0 132 39 118 L31 211 Q0 226 -31 211Z" fill="url(#prep-cloth-'+scene+')" stroke="#aebec8" stroke-width="2"/>' +
+          '<path d="M-30 151 Q0 162 31 151 M-29 160 Q0 171 29 160" fill="none" stroke="#9babba" stroke-width="2" opacity=".7"/>' +
+          '<path d="M-31 237 L-34 270 L-5 270 L0 237 M10 237 L14 270 L39 270 L31 237" fill="#a96e4b"/><path d="M-37 270 Q-20 263 -4 270 L-3 278 L-42 278Z M12 270 Q28 263 42 270 L45 278 L14 278Z" fill="#263746"/>' +
+          '<path d="M-43 105 Q-62 128 -53 166 L-42 170 L-30 132 M40 105 Q60 126 52 161 L42 169 L29 132" fill="url(#prep-skin-'+scene+')"/>' +
+          '<path d="M-39 114 Q-49 145 -40 177 L-31 182 L-27 141 M38 114 Q49 145 39 177 L30 182 L27 141" fill="url(#prep-cloth-'+scene+')" stroke="#aebec8" stroke-width="2"/>' +
+          '</g>' +
+          '<g class="prep-person prep-woman" transform="translate(500 15)">' +
+          '<path d="M-24 43 Q-25 10 0 8 Q27 10 25 43 L22 67 L-22 67Z" fill="#c18c68"/>' +
+          '<path d="M-34 42 Q-34 4 0 0 Q35 5 36 42 L31 85 Q23 98 0 101 Q-23 98 -31 85Z" fill="#002C51"/>' +
+          '<path d="M-24 47 Q-20 23 0 23 Q21 23 25 47 L20 71 Q0 83 -20 71Z" fill="url(#prep-skin-'+scene+')"/>' +
+          '<path d="M-20 47 Q0 35 20 47 L17 60 Q0 69 -17 60Z" fill="#263746"/>' +
+          '<path class="prep-abaya-cloth" d="M-30 86 Q0 73 30 86 L64 246 Q0 267 -64 246Z" fill="url(#prep-abaya-'+scene+')" stroke="#9babba" stroke-width="2"/>' +
+          '<path d="M-25 100 Q-10 116 0 101 Q10 116 25 100" fill="none" stroke="#b0eec2" stroke-width="2" opacity=".85"/>' +
+          '<path d="M-27 108 Q-45 128 -51 174 L-40 180 L-18 133 M27 108 Q45 128 51 174 L40 180 L18 133" fill="url(#prep-abaya-'+scene+')"/>' +
+          '<path d="M-64 246 Q0 258 64 246 L72 266 Q0 284 -72 266Z" fill="#002C51"/>' +
+          '<path d="M-7 270 L-9 284 M8 270 L10 284" stroke="#c18c68" stroke-width="7" stroke-linecap="round"/>' +
+          '</g>' +
+          '<g class="prep-scene-glint" fill="none" stroke="#9CE7B0" stroke-width="3" stroke-linecap="round"><path d="M110 68l8 -8m-4 18l12 -2"/><path d="M642 100l8 -8m-4 18l12 -2"/></g>' +
+          '</svg></div>';
+      }
+
       function renderStage1() {
         var tr = L();
         var s1 = tr.s1;
@@ -4968,15 +5019,15 @@
                 '<div class="checklist prep-accordion-list">' +
                   '<details class="prep-step check-row ' + (c.ghusl ? 'is-checked' : '') + '" name="prep-journey-step" open>' +
                     '<summary class="prep-step-summary"><input class="check-input" type="checkbox" data-check="ghusl" ' + (c.ghusl ? 'checked' : '') + ' /><span class="prep-step-heading"><span class="prep-step-number">01</span><span class="check-title">' + escapeHtml(s1.checks.ghusl.title) + '</span></span><span class="prep-step-chevron" aria-hidden="true"></span></summary>' +
-                    '<div class="prep-step-content"><div class="prep-image-slot" aria-hidden="true"></div><span class="check-desc">' + escapeHtml(s1.checks.ghusl.desc) + '</span></div>' +
+                    '<div class="prep-step-content"><div class="prep-image-slot"><span class="prep-image-kicker">مشهد الاستعداد للإحرام</span>' + prepCharactersVisual(1) + '</div><span class="check-desc">' + escapeHtml(s1.checks.ghusl.desc) + '</span></div>' +
                   '</details>' +
                   '<details class="prep-step check-row ' + (c.perfume ? 'is-checked' : '') + '" name="prep-journey-step">' +
                     '<summary class="prep-step-summary"><input class="check-input" type="checkbox" data-check="perfume" ' + (c.perfume ? 'checked' : '') + ' /><span class="prep-step-heading"><span class="prep-step-number">02</span><span class="check-title">' + escapeHtml(s1.checks.perfume.title) + '</span></span><span class="prep-step-chevron" aria-hidden="true"></span></summary>' +
-                    '<div class="prep-step-content"><div class="prep-image-slot" aria-hidden="true"></div><span class="check-desc">' + escapeHtml(s1.checks.perfume.desc) + '</span></div>' +
+                    '<div class="prep-step-content"><div class="prep-image-slot">' + prepCharactersVisual(2) + '</div><span class="check-desc">' + escapeHtml(s1.checks.perfume.desc) + '</span></div>' +
                   '</details>' +
                   '<details class="prep-step check-row ' + (c.clothing ? 'is-checked' : '') + '" name="prep-journey-step">' +
                     '<summary class="prep-step-summary"><input class="check-input" type="checkbox" data-check="clothing" ' + (c.clothing ? 'checked' : '') + ' /><span class="prep-step-heading"><span class="prep-step-number">03</span><span class="check-title">' + escapeHtml(s1.checks.clothing.title) + '</span></span><span class="prep-step-chevron" aria-hidden="true"></span></summary>' +
-                    '<div class="prep-step-content"><div class="prep-image-slot" aria-hidden="true"></div><span class="check-desc">' + escapeHtml(s1.checks.clothing.desc) + '</span></div>' +
+                    '<div class="prep-step-content"><div class="prep-image-slot">' + prepCharactersVisual(3) + '</div><span class="check-desc">' + escapeHtml(s1.checks.clothing.desc) + '</span></div>' +
                   '</details>' +
                 '</div>' +
               '</div>' +
