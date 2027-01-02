@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'alliance-travel-offline-v3';
+const CACHE_NAME = 'alliance-travel-offline-v4';
 const CORE_FILES = ['index.html', 'manifest.webmanifest', 'icon.svg', 'apple-touch-icon.png'];
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -21,14 +21,22 @@ self.addEventListener('message', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
     const urls = event.data.urls.filter(value => {
-      try { return new URL(value, self.location.href).origin === self.location.origin; } catch (_) { return false; }
+      try {
+        const u = new URL(value, self.location.href);
+        return u.origin === self.location.origin ||
+          (u.protocol === 'https:' && u.hostname === 'commons.wikimedia.org');
+      } catch (_) { return false; }
     });
     let cached = 0;
     let failed = 0;
     await Promise.all(urls.map(async value => {
       try {
-        const response = await fetch(value, { cache: 'reload' });
-        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const u = new URL(value, self.location.href);
+        const response = await fetch(value, u.origin === self.location.origin
+          ? { cache: 'reload' }
+          : { mode: 'no-cors', cache: 'reload' });
+        if (u.origin === self.location.origin && !response.ok) throw new Error('HTTP ' + response.status);
+        // Opaque no-cors responses are cacheable and let images load offline.
         await cache.put(value, response);
         cached++;
       } catch (_) { failed++; }
@@ -40,7 +48,24 @@ self.addEventListener('message', event => {
 self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (request.method !== 'GET') return;
+  // Intercept only the approved external host used by the five stage photos.
+  if (url.origin !== self.location.origin) {
+    if (url.protocol !== 'https:' || url.hostname !== 'commons.wikimedia.org' || request.destination !== 'image') return;
+    event.respondWith((async () => {
+      const cached = await caches.match(request);
+      if (cached) return cached;
+      try {
+        const response = await fetch(request);
+        if (response && (response.ok || response.type === 'opaque')) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, response.clone());
+        }
+        return response;
+      } catch (_) { return (await caches.match(request)) || Response.error(); }
+    })());
+    return;
+  }
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       try {
