@@ -2632,7 +2632,33 @@
       html { scroll-behavior: auto; }
       :where(button, .offline-hub-card, .step-tab, .game-quest-item) { transition: none !important; }
     }
-  </style>
+  
+    /* Real high-resolution photo gallery: replace the single remote CSS banner */
+    .stage-panel:before{display:none!important}
+    .real-photo-gallery{
+      display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:14px;
+      margin:0 0 26px;direction:rtl;
+    }
+    .real-photo-card{
+      display:flex;flex-direction:column;min-width:0;overflow:hidden;
+      border:1px solid var(--border-hairline);border-radius:18px;
+      background:var(--bg-surface);text-decoration:none!important;color:var(--text-secondary);
+      box-shadow:0 8px 22px rgba(0,44,81,.08);
+      transition:transform .28s cubic-bezier(.2,.85,.25,1),box-shadow .28s ease;
+    }
+    .real-photo-card:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(0,44,81,.14)}
+    .real-photo-card img{display:block;width:100%;height:clamp(132px,16vw,190px);object-fit:cover;background:#e7eef1}
+    .real-photo-card:first-child img{object-position:center 52%}
+    .real-photo-card span{padding:9px 11px;font-size:.76rem;font-weight:750;line-height:1.45}
+    @media(max-width:700px){
+      .real-photo-gallery{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+      .real-photo-card:first-child{grid-column:1/-1}
+      .real-photo-card img{height:132px}
+      .real-photo-card:first-child img{height:168px}
+      .real-photo-card span{font-size:.69rem;padding:8px}
+    }
+    @media(prefers-reduced-motion:reduce){.real-photo-card{transition:none}}
+</style>
 </head>
 <body>
   <div id="alliance-splash" aria-label="Alliance" role="presentation">
@@ -4475,7 +4501,21 @@
             '</svg>' +
             '<span>' + escapeHtml(tr.mistakesBtn) + '</span>' +
           '</button>' +
-        '</div>';
+        '</div>' +
+          '<div class="real-photo-gallery" aria-label="صور حقيقية من الحرمين">' +
+            '<a class="real-photo-card" href="https://commons.wikimedia.org/wiki/File:Masjidul-Haram.jpg" target="_blank" rel="noopener noreferrer">' +
+              '<img src="https://upload.wikimedia.org/wikipedia/commons/3/3f/Masjidul-Haram.jpg" alt="صورة بانورامية حقيقية للمسجد الحرام والكعبة" loading="lazy" decoding="async">' +
+              '<span>المسجد الحرام · CC0</span>' +
+            '</a>' +
+            '<a class="real-photo-card" href="https://commons.wikimedia.org/wiki/File:Mas%27aa3.jpg" target="_blank" rel="noopener noreferrer">' +
+              '<img src="https://upload.wikimedia.org/wikipedia/commons/e/e3/Mas%27aa3.jpg" alt="صورة حقيقية للمسعى بين الصفا والمروة" loading="lazy" decoding="async">' +
+              '<span>المسعى · تصوير Tahir mq · CC BY-SA 4.0</span>' +
+            '</a>' +
+            '<a class="real-photo-card" href="https://commons.wikimedia.org/wiki/File:Al-Masjid_an_Nabawi.jpg" target="_blank" rel="noopener noreferrer">' +
+              '<img src="https://upload.wikimedia.org/wikipedia/commons/4/4b/Al-Masjid_an_Nabawi.jpg" alt="صورة حقيقية للمسجد النبوي في المدينة المنورة" loading="lazy" decoding="async">' +
+              '<span>المسجد النبوي · Meshari Alawfi · CC BY 4.0</span>' +
+            '</a>' +
+          '</div>';
       }
 
       function renderStage1() {
