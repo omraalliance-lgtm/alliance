@@ -42,6 +42,24 @@ assert.ok((audioBlock.match(/\['/g) || []).length >= 30, 'Expected at least 30 a
 assert.match(html, /assistantBuildQuestionIndex/);
 assert.match(html, /function assistantNormalize/);
 
+// Stage meters must be driven by the five real Umrah progress states.
+const meterFunction = (html.match(/function getStageMeterData\(\) \{([\s\S]*?)\n      \}/) || [])[1] || '';
+assert.ok(meterFunction, 'Expected a stage meter data function');
+assert.equal((meterFunction.match(/\{stage:[1-5],/g) || []).length, 5, 'Expected exactly five stage meter definitions');
+for (const field of ['ihramChecklist', 'talbiyahCount', 'tawafRound', 'maqamPrayed', 'zamzamDrunk', 'saiLap', 'halqConfirmed', 'umrahCompleted']) {
+  assert.ok(meterFunction.includes(field), 'Stage meters must read real progress field: ' + field);
+}
+const progressFunction = (html.match(/function updateProgressUI\(\) \{([\s\S]*?)\n      \}/) || [])[1] || '';
+assert.match(progressFunction, /renderStageMeters\(meterData\)/, 'Progress refresh must render the five stage meters');
+
+// FoldSend is a local UI animation; it must resolve through the local assistant.
+const foldSendFunction = (html.match(/function assistantRunFoldSend\(question\) \{([\s\S]*?)\n      \}/) || [])[1] || '';
+assert.ok(foldSendFunction, 'Expected the FoldSend interaction');
+for (const state of ["'fold'", "'wait'", "'fly'", "'done'", "'error'"]) {
+  assert.ok(foldSendFunction.includes(state), 'FoldSend must include state ' + state);
+}
+assert.match(foldSendFunction, /assistantAnswer\(question\)/, 'FoldSend must call the local assistant');
+
 console.log('Alliance Travel static validation passed.');
 console.log('Inline scripts:', scripts.length);
 console.log('Quiz questions: 20+; audio texts: 30+; stage photos: 5; Western digits only.');
