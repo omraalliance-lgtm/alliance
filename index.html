@@ -2589,6 +2589,49 @@
       *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
     }
 
+
+
+    /* Alliance Travel UX polish: clearer focus, touch feedback and readable controls */
+    html { scroll-behavior: smooth; }
+    :where(button, a, input, textarea, select, [role="button"], [tabindex]):focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--accent-gold-strong) 72%, white);
+      outline-offset: 3px;
+      box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent-gold) 24%, transparent);
+    }
+    :where(input, textarea, select, .offline-feature-form input, .offline-feature-form textarea, .offline-feature-form select, .offline-search) {
+      transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+    }
+    :where(input, textarea, select, .offline-feature-form input, .offline-feature-form textarea, .offline-feature-form select, .offline-search):focus {
+      border-color: var(--accent-emerald) !important;
+      outline: none;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-emerald) 14%, transparent);
+    }
+    :where(button, .offline-hub-card, .offline-list-item, .step-tab, .game-quest-item) {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    :where(button, .offline-hub-card, .step-tab, .game-quest-item) { transition: transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s ease, border-color .18s ease, background-color .18s ease; }
+    :where(button, .offline-hub-card, .step-tab, .game-quest-item):active { transform: scale(.975); }
+    :where(button, input[type="checkbox"], input[type="radio"], select) { accent-color: var(--accent-emerald); }
+    button:disabled, button[aria-disabled="true"] { cursor: not-allowed; opacity: .55; transform: none !important; box-shadow: none !important; }
+    a { text-underline-offset: .2em; }
+    ::selection { background: color-mix(in srgb, var(--accent-gold) 55%, white); color: var(--text-primary); }
+    .offline-hub-card:focus-visible, .step-tab:focus-visible, .game-quest-item:focus-visible { border-color: var(--accent-emerald); }
+    .assistant-actions button, .assistant-quick button, .assistant-voice-tools button { min-height: 42px; padding: 9px 12px; }
+    .offline-feature-row button, .offline-feature-form button { min-height: 44px; }
+    @media (hover: hover) and (pointer: fine) {
+      :where(button:not(:disabled), .offline-hub-card, .step-tab, .game-quest-item):hover { filter: brightness(1.025); }
+    }
+    @media (max-width: 600px) {
+      .offline-hub-grid { gap: 9px; }
+      .offline-hub-card { min-height: 82px; padding: 12px; }
+      .assistant-panel { inset-inline: 10px; bottom: 10px; width: auto; height: min( min(720px, calc(100dvh - 20px)), 720px); border-radius: 20px; }
+      .assistant-form input { min-width: 0; font-size: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      :where(button, .offline-hub-card, .step-tab, .game-quest-item) { transition: none !important; }
+    }
   </style>
 </head>
 <body>
