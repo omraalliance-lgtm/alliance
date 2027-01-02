@@ -2034,7 +2034,36 @@
     .assistant-msg p{margin:0 0 7px}.assistant-msg p:last-child{margin-bottom:0}.assistant-msg ul{margin:6px 0;padding-inline-start:20px}
     .assistant-source{display:block;margin-top:8px;padding-top:7px;border-top:1px solid var(--border-hairline);font-size:.74rem;color:var(--text-muted)}
     .assistant-quick{display:flex;gap:7px;overflow:auto;padding:0 13px 10px;scrollbar-width:thin}.assistant-quick button{flex:0 0 auto;padding:7px 10px;border-radius:999px;border:1px solid var(--border-strong);background:var(--bg-surface);font-size:.77rem;color:var(--text-secondary)}
-    .assistant-voice-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 12px 0;background:var(--bg-surface)}.assistant-voice-tools button{border:1px solid var(--border-strong);border-radius:10px;padding:7px 10px;font-size:.78rem;font-weight:700;color:var(--text-primary);background:var(--bg-subtle)}.assistant-voice-tools button.is-listening{background:#FCE8E6;border-color:#D66;color:#8B2118;animation:voice-pulse 1s infinite}.assistant-voice-tools span{font-size:.7rem;color:var(--text-muted);flex:1;min-width:140px}@keyframes voice-pulse{50%{box-shadow:0 0 0 5px rgba(214,102,102,.16)}}@media(prefers-reduced-motion:reduce){.assistant-voice-tools button.is-listening{animation:none}}\n    .assistant-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border-hairline);background:var(--bg-surface)}
+    .assistant-voice-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 12px 0;background:var(--bg-surface)}.assistant-voice-tools button{border:1px solid var(--border-strong);border-radius:10px;padding:7px 10px;font-size:.78rem;font-weight:700;color:var(--text-primary);background:var(--bg-subtle)}.assistant-voice-tools button.is-listening{background:#FCE8E6;border-color:#D66;color:#8B2118;animation:voice-pulse 1s infinite}.assistant-voice-tools span{font-size:.7rem;color:var(--text-muted);flex:1;min-width:140px}@keyframes voice-pulse{50%{box-shadow:0 0 0 5px rgba(214,102,102,.16)}}@media(prefers-reduced-motion:reduce){.assistant-voice-tools button.is-listening{animation:none}}\n        /* FoldSend-inspired micro interaction, adapted for the vanilla JS app. */
+    .assistant-form .fold-send{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:166px;min-width:0;max-width:100%;height:50px;flex:0 0 166px;padding:0 12px;border:0;border-radius:15px;background:#002C51;color:#fafafa;font:700 .84rem/1 inherit;letter-spacing:-.02em;overflow:hidden;touch-action:manipulation;transition:transform .18s cubic-bezier(.22,1,.36,1),opacity .18s ease}
+    .assistant-form .fold-send:active:not(:disabled){transform:scale(.965)}
+    .assistant-form .fold-send:focus-visible{outline:2px solid #9CE7B0;outline-offset:3px}
+    .assistant-form .fold-send:disabled{opacity:.68;cursor:progress}
+    .fold-send__surface{position:absolute;inset:0;z-index:-1;border-radius:inherit;background:#002C51;transition:inset-inline .48s cubic-bezier(.22,1,.36,1),border-radius .48s cubic-bezier(.22,1,.36,1),background .2s ease}
+    .fold-send__plane{width:23px;height:23px;display:grid;place-items:center;flex:0 0 23px;transform-origin:center;transition:transform .48s cubic-bezier(.22,1,.36,1),opacity .22s ease}
+    .fold-send__plane svg{width:100%;height:100%;overflow:visible}
+    .fold-send__plane path{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .fold-send__plane .fold-send__crease{stroke:rgba(255,255,255,.55);stroke-width:1.3}
+    .fold-send__label{display:block;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:opacity .2s ease,transform .2s ease,max-width .48s cubic-bezier(.22,1,.36,1)}
+    .fold-send__status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    .fold-send[data-state="fold"] .fold-send__surface,.fold-send[data-state="wait"] .fold-send__surface,.fold-send[data-state="fly"] .fold-send__surface{inset-inline:calc(50% - 25px);border-radius:50%}
+    .fold-send[data-state="fold"] .fold-send__label,.fold-send[data-state="wait"] .fold-send__label,.fold-send[data-state="fly"] .fold-send__label{max-width:0;opacity:0;transform:translateX(-6px)}
+    .fold-send[data-state="fold"] .fold-send__plane{transform:perspective(150px) rotateX(48deg) rotateZ(-12deg) scale(.82)}
+    .fold-send[data-state="wait"] .fold-send__plane{animation:foldSendWait 1.05s ease-in-out infinite}
+    .fold-send[data-state="fly"] .fold-send__plane{animation:foldSendFly .57s cubic-bezier(.22,.7,.18,1) forwards}
+    .fold-send[data-state="done"] .fold-send__surface{background:#8cd8b6}
+    .fold-send[data-state="done"] .fold-send__plane{color:#002C51;transform:scale(1.04)}
+    .fold-send[data-state="error"] .fold-send__surface{background:#242426}
+    .fold-send[data-state="error"] .fold-send__plane{color:#f29b91;transform:rotate(-18deg)}
+    .fold-send[data-state="error"] .fold-send__label{color:#fafafa}
+    .fold-send__check,.fold-send__retry{display:none}
+    .fold-send[data-state="done"] .fold-send__check,.fold-send[data-state="error"] .fold-send__retry{display:block}
+    .fold-send[data-state="done"] .fold-send__plane-main,.fold-send[data-state="error"] .fold-send__plane-main{display:none}
+    @keyframes foldSendWait{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(-4deg)}}
+    @keyframes foldSendFly{0%{transform:translate(0,0) rotate(0) scale(1);opacity:1}45%{transform:translate(-10px,-7px) rotate(-18deg) scale(1.06);opacity:1}100%{transform:translate(-42px,-48px) rotate(-42deg) scale(.5);opacity:0}}
+    @media(max-width:600px){.assistant-form .fold-send{width:106px;flex-basis:106px;height:44px;padding:0 8px;gap:5px;font-size:.76rem;border-radius:13px}.fold-send__plane{width:20px;height:20px;flex-basis:20px}.fold-send__label{max-width:70px}}
+    @media(prefers-reduced-motion:reduce){.assistant-form .fold-send,.fold-send__surface,.fold-send__plane,.fold-send__label{transition:none!important;animation:none!important}.fold-send[data-state="fold"] .fold-send__plane{transform:none}}
+\n    .assistant-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border-hairline);background:var(--bg-surface)}
     .assistant-form input{min-width:0;flex:1;border:1px solid var(--border-strong);border-radius:13px;padding:11px 12px;background:var(--bg-canvas);color:var(--text-primary);font-size:.9rem;outline:none}
     .assistant-form button{width:44px;flex:0 0 44px;border-radius:13px;background:var(--accent-emerald);color:var(--accent-emerald-text);font-weight:900}
     .assistant-form button:disabled{opacity:.45;cursor:not-allowed}
@@ -3043,7 +3072,7 @@
     <div class="assistant-notice" id="assistant-notice">إجابات تعليمية محلية دون إنترنت. إذا لم تتوفر معلومة موثقة، سأخبرك بذلك ولن أخمّن حكماً شرعياً.</div>
     <div class="assistant-messages" id="assistant-messages" aria-live="polite"></div>
     <div class="assistant-quick" id="assistant-quick"><button type="button" data-question="هل يجوز أن أرتاح أثناء السعي؟">الراحة أثناء السعي</button><button type="button" data-question="كيف أبدأ الطواف؟">كيف أبدأ الطواف؟</button><button type="button" data-question="ما دعاء الطواف؟">أدعية الطواف</button></div>
-    <div class="assistant-voice-tools"><button type="button" id="assistant-read" aria-label="استمع إلى آخر إجابة">🔊 استمع للإجابة</button><span id="assistant-voice-status" role="status" aria-live="polite">يمكنك الكتابة أو استعمال الصوت إذا كان متاحاً في متصفحك.</span></div><form class="assistant-form" id="assistant-form"><input id="assistant-input" type="text" autocomplete="off" maxlength="500" placeholder="اكتب سؤالك عن العمرة…" aria-label="اكتب سؤالك"><button type="button" id="assistant-mic" class="assistant-mic-inline" aria-label="اسأل بالصوت" title="اسأل بالصوت"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.8" width="6" height="12" rx="3"></rect><path d="M5.5 11.2a6.5 6.5 0 0 0 13 0M12 17.7v3.5M8.5 21.2h7"></path></svg></button><button id="assistant-send" type="submit" aria-label="إرسال" title="إرسال"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-5.5 16-3.2-6.8L4 12Z"></path><path d="m11.3 13.2 4.4-4.4"></path></svg></button></form>
+    <div class="assistant-voice-tools"><button type="button" id="assistant-read" aria-label="استمع إلى آخر إجابة">🔊 استمع للإجابة</button><span id="assistant-voice-status" role="status" aria-live="polite">يمكنك الكتابة أو استعمال الصوت إذا كان متاحاً في متصفحك.</span></div><form class="assistant-form" id="assistant-form"><input id="assistant-input" type="text" autocomplete="off" maxlength="500" placeholder="اكتب سؤالك عن العمرة…" aria-label="اكتب سؤالك"><button type="button" id="assistant-mic" class="assistant-mic-inline" aria-label="اسأل بالصوت" title="اسأل بالصوت"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.8" width="6" height="12" rx="3"></rect><path d="M5.5 11.2a6.5 6.5 0 0 0 13 0M12 17.7v3.5M8.5 21.2h7"></path></svg></button><button id="assistant-send" class="fold-send" type="submit" data-state="ready" aria-label="إرسال الرسالة" title="إرسال الرسالة"><span class="fold-send__surface" aria-hidden="true"></span><span class="fold-send__plane" aria-hidden="true"><svg viewBox="0 0 32 32"><path class="fold-send__plane-main" d="M3 14.2 28 3.8 20 28 14 18.3 3 14.2Z M14 18.3 28 3.8"></path><path class="fold-send__crease" d="m14 18.3 6 9.7"></path><path class="fold-send__check" d="m6 16 6 6 14-15"></path><path class="fold-send__retry" d="M8 11a11 11 0 1 1-1 9 M7 4v8h8"></path></svg></span><span class="fold-send__label">إرسال</span><span class="fold-send__status" id="assistant-send-status" role="status" aria-live="polite"></span></button></form>
   </section>
 
 
@@ -7442,7 +7471,54 @@
       document.getElementById('assistant-read').addEventListener('click',assistantSpeakLast);
       document.getElementById('assistant-close').addEventListener('click',assistantClose);
       document.getElementById('assistant-backdrop').addEventListener('click',assistantClose);
-      document.getElementById('assistant-form').addEventListener('submit',function(e){e.preventDefault();var input=document.getElementById('assistant-input'),q=input.value.trim();if(!q)return;assistantAppend(escapeHtml(q),'user');input.value='';assistantAnswer(q);});
+      var assistantSendButton=document.getElementById('assistant-send');
+      var assistantLastQuestion='';
+      var assistantSendBusy=false;
+      var assistantSendTimers=[];
+      function assistantSendLabel(stateName){
+        var labels=state.lang==='fr'?{ready:'Envoyer',fold:'Envoi…',wait:'Envoi…',fly:'Envoyé',done:'Envoyé',error:'Réessayer'}:state.lang==='en'?{ready:'Send message',fold:'Sending',wait:'Sending',fly:'Sent',done:'Sent',error:'Try again'}:{ready:'إرسال',fold:'جارٍ الإرسال',wait:'جارٍ الإرسال',fly:'تم الإرسال',done:'تم الإرسال',error:'أعد المحاولة'};
+        return labels[stateName]||labels.ready;
+      }
+      function assistantSetSendState(nextState){
+        assistantSendButton.setAttribute('data-state',nextState);
+        assistantSendButton.querySelector('.fold-send__label').textContent=assistantSendLabel(nextState);
+        assistantSendButton.setAttribute('aria-label',assistantSendLabel(nextState));
+        assistantSendButton.querySelector('#assistant-send-status').textContent=assistantSendLabel(nextState);
+        assistantSendButton.disabled=nextState==='fold'||nextState==='wait'||nextState==='fly'||nextState==='done';
+      }
+      function assistantClearSendTimers(){assistantSendTimers.forEach(function(timer){clearTimeout(timer);});assistantSendTimers=[];}
+      function assistantRunFoldSend(question){
+        if(assistantSendBusy)return;
+        assistantSendBusy=true;assistantLastQuestion=question;assistantClearSendTimers();
+        assistantSetSendState('fold');
+        var folded=false,result='pending',failure=null;
+        function schedule(ms,fn){assistantSendTimers.push(setTimeout(fn,ms));}
+        function settle(){
+          if(!folded||result==='pending')return;
+          if(result==='error'){
+            assistantSendBusy=false;assistantSetSendState('error');
+            console.error('Alliance assistant delivery failed:',failure);
+            return;
+          }
+          assistantSetSendState('fly');
+          schedule(570,function(){
+            assistantSendBusy=false;assistantSetSendState('done');
+            schedule(1700,function(){assistantSetSendState('ready');assistantLastQuestion='';});
+          });
+        }
+        schedule(480,function(){folded=true;if(result==='pending')assistantSetSendState('wait');settle();});
+        Promise.resolve().then(function(){assistantAnswer(question);}).then(function(){result='success';settle();},function(error){failure=error;result='error';settle();});
+      }
+      document.getElementById('assistant-form').addEventListener('submit',function(e){
+        e.preventDefault();
+        if(assistantSendBusy)return;
+        var input=document.getElementById('assistant-input'),q=input.value.trim();
+        var retry=assistantSendButton.getAttribute('data-state')==='error';
+        if(retry)q=assistantLastQuestion||q;
+        if(!q)return;
+        if(!retry){assistantAppend(escapeHtml(q),'user');input.value='';}
+        assistantRunFoldSend(q);
+      });
       document.getElementById('assistant-quick').addEventListener('click',function(e){var b=e.target.closest('button[data-question]');if(!b)return;var q=b.getAttribute('data-question');assistantAppend(escapeHtml(q),'user');assistantAnswer(q);});
       document.getElementById('assistant-messages').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var stage=Number(b.getAttribute('data-assistant-stage'));if(stage>=1&&stage<=5){assistantClose();goToStage(stage);return;}var action=b.getAttribute('data-assistant-action');if(!action)return;var index=Number(b.getAttribute('data-assistant-history'));var target=Number.isInteger(index)&&index>=0?assistantHistory[index]:assistantHistory[assistantHistory.length-1];if(!target)return;if(action==='simple'){var shortAnswer=target.answer.split(/[.!؟؛]/).filter(Boolean).slice(0,2).join('، ');assistantAppend('<p>'+(state.lang==='ar'?'باختصار: ':state.lang==='fr'?'En bref : ':'In short: ')+escapeHtml(shortAnswer||target.answer)+'</p>','bot');}else if(action==='more'){assistantAppend(target.item?assistantDetailed(target.item):'<p>'+escapeHtml(state.lang==='ar'?'ما نقدرش نفصّل إجابة غير متوفرة.':'There is no answer to expand.')+'</p>','bot');}});
       document.addEventListener('keydown',function(e){if(e.key==='Escape')assistantClose();});
