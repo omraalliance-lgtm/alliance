@@ -251,6 +251,8 @@
     }
 
     .progress-bar-track {
+      position: relative;
+      isolation: isolate;
       width: 100%;
       height: 6px;
       background-color: var(--bg-subtle);
@@ -260,12 +262,23 @@
     }
 
     .progress-bar-fill {
+      position: absolute;
+      top: 0;
+      inset-inline-start: 0;
       height: 100%;
-      background: linear-gradient(270deg, var(--accent-emerald), var(--accent-gold));
+      min-width: 0;
+      background: linear-gradient(90deg, var(--accent-gold), var(--accent-emerald));
       border-radius: 999px;
-      position: relative;
       overflow: hidden;
       transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    html[dir="rtl"] .progress-bar-fill {
+      background: linear-gradient(270deg, var(--accent-emerald), var(--accent-gold));
+    }
+
+    html[dir="ltr"] .progress-bar-fill {
+      background: linear-gradient(90deg, var(--accent-emerald), var(--accent-gold));
     }
 
     .progress-bar-fill::after {
