@@ -4957,7 +4957,6 @@
 
         return '<div class="stage-panel">' +
           renderStageHeader(1) +
-          renderStagePhoto(1) +
           '<div class="stage-grid">' +
             '<section class="card" aria-label="' + escapeHtml(s1.sec1Title) + '">' +
               '<h3 class="card-title">' + escapeHtml(s1.sec1Title) + '</h3>' +
@@ -4965,15 +4964,15 @@
               '<div class="prep-journey">' +
                 '<div class="prep-journey-track" aria-hidden="true"><span class="prep-journey-node">01</span><span class="prep-journey-node">02</span><span class="prep-journey-node">03</span></div>' +
                 '<div class="checklist prep-accordion-list">' +
-                  '<details class="prep-step ' + (c.ghusl ? 'is-checked' : '') + '" name="prep-journey-step" open>' +
+                  '<details class="prep-step check-row ' + (c.ghusl ? 'is-checked' : '') + '" name="prep-journey-step" open>' +
                     '<summary class="prep-step-summary"><input class="check-input" type="checkbox" data-check="ghusl" ' + (c.ghusl ? 'checked' : '') + ' /><span class="prep-step-heading"><span class="prep-step-number">01</span><span class="check-title">' + escapeHtml(s1.checks.ghusl.title) + '</span></span><span class="prep-step-chevron" aria-hidden="true"></span></summary>' +
                     '<div class="prep-step-content"><div class="prep-image-slot" aria-hidden="true"></div><span class="check-desc">' + escapeHtml(s1.checks.ghusl.desc) + '</span></div>' +
                   '</details>' +
-                  '<details class="prep-step ' + (c.perfume ? 'is-checked' : '') + '" name="prep-journey-step">' +
+                  '<details class="prep-step check-row ' + (c.perfume ? 'is-checked' : '') + '" name="prep-journey-step">' +
                     '<summary class="prep-step-summary"><input class="check-input" type="checkbox" data-check="perfume" ' + (c.perfume ? 'checked' : '') + ' /><span class="prep-step-heading"><span class="prep-step-number">02</span><span class="check-title">' + escapeHtml(s1.checks.perfume.title) + '</span></span><span class="prep-step-chevron" aria-hidden="true"></span></summary>' +
                     '<div class="prep-step-content"><div class="prep-image-slot" aria-hidden="true"></div><span class="check-desc">' + escapeHtml(s1.checks.perfume.desc) + '</span></div>' +
                   '</details>' +
-                  '<details class="prep-step ' + (c.clothing ? 'is-checked' : '') + '" name="prep-journey-step">' +
+                  '<details class="prep-step check-row ' + (c.clothing ? 'is-checked' : '') + '" name="prep-journey-step">' +
                     '<summary class="prep-step-summary"><input class="check-input" type="checkbox" data-check="clothing" ' + (c.clothing ? 'checked' : '') + ' /><span class="prep-step-heading"><span class="prep-step-number">03</span><span class="check-title">' + escapeHtml(s1.checks.clothing.title) + '</span></span><span class="prep-step-chevron" aria-hidden="true"></span></summary>' +
                     '<div class="prep-step-content"><div class="prep-image-slot" aria-hidden="true"></div><span class="check-desc">' + escapeHtml(s1.checks.clothing.desc) + '</span></div>' +
                   '</details>' +
