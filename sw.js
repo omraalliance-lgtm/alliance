@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'alliance-travel-offline-v6';
+const CACHE_NAME = 'alliance-travel-offline-v7';
 const CORE_FILES = ['index.html', 'manifest.webmanifest', 'icon.svg', 'apple-touch-icon.png'];
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
