@@ -2658,6 +2658,27 @@
       .real-photo-card span{font-size:.69rem;padding:8px}
     }
     @media(prefers-reduced-motion:reduce){.real-photo-card{transition:none}}
+
+    /* Stage-specific photography: one large, relevant image per ritual step */
+    .real-photo-gallery{display:none!important}
+    .stage-photo{
+      display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0 0 26px;
+      overflow:hidden;border-radius:24px;border:1px solid var(--border-hairline);
+      background:var(--bg-surface);box-shadow:0 16px 34px rgba(0,44,81,.12);
+      animation:stagePhotoReveal .48s cubic-bezier(.2,.85,.25,1) both;
+    }
+    .stage-photo img{display:block;width:100%;height:clamp(220px,34vw,390px);object-fit:cover;object-position:center 48%;background:#e7eef1}
+    .stage-photo figcaption{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 16px;color:var(--text-secondary)}
+    .stage-photo figcaption strong{font-size:.94rem;color:var(--text-primary);font-weight:850}
+    .stage-photo figcaption span{font-size:.72rem;color:var(--text-muted);text-align:left}
+    @keyframes stagePhotoReveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    @media(max-width:700px){
+      .stage-photo{border-radius:18px;margin-bottom:19px}
+      .stage-photo img{height:clamp(190px,58vw,270px)}
+      .stage-photo figcaption{align-items:flex-start;flex-direction:column;gap:3px;padding:10px 12px}
+      .stage-photo figcaption span{font-size:.68rem}
+    }
+    @media(prefers-reduced-motion:reduce){.stage-photo{animation:none}}
 </style>
 </head>
 <body>
@@ -4502,20 +4523,24 @@
             '<span>' + escapeHtml(tr.mistakesBtn) + '</span>' +
           '</button>' +
         '</div>' +
-          '<div class="real-photo-gallery" aria-label="صور حقيقية من الحرمين">' +
-            '<a class="real-photo-card" href="https://commons.wikimedia.org/wiki/File:Masjidul-Haram.jpg" target="_blank" rel="noopener noreferrer">' +
-              '<img src="https://upload.wikimedia.org/wikipedia/commons/3/3f/Masjidul-Haram.jpg" alt="صورة بانورامية حقيقية للمسجد الحرام والكعبة" loading="lazy" decoding="async">' +
-              '<span>المسجد الحرام · CC0</span>' +
-            '</a>' +
-            '<a class="real-photo-card" href="https://commons.wikimedia.org/wiki/File:Mas%27aa3.jpg" target="_blank" rel="noopener noreferrer">' +
-              '<img src="https://upload.wikimedia.org/wikipedia/commons/e/e3/Mas%27aa3.jpg" alt="صورة حقيقية للمسعى بين الصفا والمروة" loading="lazy" decoding="async">' +
-              '<span>المسعى · تصوير Tahir mq · CC BY-SA 4.0</span>' +
-            '</a>' +
-            '<a class="real-photo-card" href="https://commons.wikimedia.org/wiki/File:Al-Masjid_an_Nabawi.jpg" target="_blank" rel="noopener noreferrer">' +
-              '<img src="https://upload.wikimedia.org/wikipedia/commons/4/4b/Al-Masjid_an_Nabawi.jpg" alt="صورة حقيقية للمسجد النبوي في المدينة المنورة" loading="lazy" decoding="async">' +
-              '<span>المسجد النبوي · Meshari Alawfi · CC BY 4.0</span>' +
-            '</a>' +
-          '</div>';
+      }
+
+
+      /* A single authentic photograph matched to the current Umrah step */
+      function renderStagePhoto(stageNum) {
+        var photos = {
+          1: {src:'https://commons.wikimedia.org/wiki/Special:FilePath/Ihram_in_Dhulhulayfa.jpg?width=1800', alt:'معتمرون بلباس الإحرام في ميقات ذي الحليفة', caption:'الإحرام والميقات', credit:'صورة: Ihram in Dhulhulayfa · Wikimedia Commons'},
+          2: {src:'https://commons.wikimedia.org/wiki/Special:FilePath/The_Kaaba_during_Hajj.jpg?width=1800', alt:'الكعبة المشرفة والطائفون حولها في المسجد الحرام', caption:'الطواف حول الكعبة المشرفة', credit:'تصوير Adli Wahid · Wikimedia Commons'},
+          3: {src:'https://commons.wikimedia.org/wiki/Special:FilePath/Maqam_Ibrahim1.jpg?width=1600', alt:'مقام إبراهيم عليه السلام في المسجد الحرام', caption:'مقام إبراهيم بعد الطواف', credit:'تصوير saudipics · Wikimedia Commons'},
+          4: {src:'https://commons.wikimedia.org/wiki/Special:FilePath/Mas%27aa2.jpg?width=1800', alt:'المسعى بين جبلي الصفا والمروة في المسجد الحرام', caption:'السعي بين الصفا والمروة', credit:'تصوير Tahir mq · Wikimedia Commons'},
+          5: {src:'https://commons.wikimedia.org/wiki/Special:FilePath/Pilgrim_shaving_head_01.jpg?width=1500', alt:'معتمر يحلق رأسه للتحلل بعد إتمام النسك', caption:'الحلق أو التقصير والتحلل', credit:'تصوير Mohammad Hossein Velayati · CC BY 4.0'}
+        };
+        var photo = photos[stageNum];
+        if (!photo) return '';
+        return '<figure class="stage-photo">' +
+          '<img src="' + photo.src + '" alt="' + photo.alt + '" loading="lazy" decoding="async" referrerpolicy="no-referrer">' +
+          '<figcaption><strong>' + photo.caption + '</strong><span>' + photo.credit + '</span></figcaption>' +
+          '</figure>';
       }
 
       function renderStage1() {
@@ -4538,6 +4563,7 @@
 
         return '<div class="stage-panel">' +
           renderStageHeader(1) +
+          renderStagePhoto(1) +
           '<div class="stage-grid">' +
             '<section class="card" aria-label="' + escapeHtml(s1.sec1Title) + '">' +
               '<h3 class="card-title">' + escapeHtml(s1.sec1Title) + '</h3>' +
@@ -4682,6 +4708,7 @@
 
         return '<div class="stage-panel">' +
           renderStageHeader(2) +
+          renderStagePhoto(2) +
           '<div class="stage-grid">' +
             '<section class="card">' +
               '<div class="counter-readout">' +
@@ -4745,6 +4772,7 @@
 
         return '<div class="stage-panel">' +
           renderStageHeader(3) +
+          renderStagePhoto(3) +
           '<div class="stage-grid">' +
             '<section class="card">' +
               '<div class="simulator-stage">' +
@@ -4863,6 +4891,7 @@
 
         return '<div class="stage-panel">' +
           renderStageHeader(4) +
+          renderStagePhoto(4) +
           '<div class="stage-grid">' +
             '<section class="card">' +
               '<div class="counter-readout">' +
@@ -4926,6 +4955,7 @@
         var s5 = L().s5;
         return '<div class="stage-panel">' +
           renderStageHeader(5) +
+          renderStagePhoto(5) +
           '<div class="stage-grid">' +
             '<section class="card">' +
               '<h3 class="card-title">' + escapeHtml(s5.rulesTitle) + '</h3>' +
