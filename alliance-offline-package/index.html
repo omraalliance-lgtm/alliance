@@ -7605,6 +7605,7 @@
       var root=document.querySelector(selector);
       if(!root)return;
       var observer=new MutationObserver(function(records){
+        var changed=[];
         records.forEach(function(record){
           Array.prototype.forEach.call(record.addedNodes,function(node){
             if(node.nodeType!==1)return;
