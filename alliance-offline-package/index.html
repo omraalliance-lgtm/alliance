@@ -7326,8 +7326,8 @@
             ['Umrah completed','You have completed the Umrah rites. For uncertainty or special circumstances, ask a qualified guide.']
           ]
         };
-        var list=steps[lang]||steps.ar, index=Math.max(0,Math.min(4,Number(stage)||1));
-        return {stage:index+1,title:list[index][0],body:list[index][1]};
+        var list=steps[lang]||steps.ar, index=Math.max(0,Math.min(4,(Number(stage)||1)-1));
+        return {stage:Math.min(5,index+2),title:list[index][0],body:list[index][1]};
       }
       function assistantAnswerSingle(q) {
         var item=assistantMatch(q), lang=state.lang, answer;
